@@ -5,8 +5,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: wallpaperPicker
@@ -16,8 +16,8 @@ PanelWindow {
   property bool modelReady: false
     
   visible: true
-  implicitWidth: 160
-  implicitHeight: 524
+  implicitWidth: 214
+  implicitHeight: 584
   color: "transparent"
   
   anchors {
@@ -26,7 +26,7 @@ PanelWindow {
   }
   
   margins {
-    right: -2
+    right: 10
     top: (screen.height - height) / 2 - 30
   }
   
@@ -256,7 +256,7 @@ PanelWindow {
       anchors.fill: parent
       
       transform: Translate {
-        x: isShowing ? 0 : 200
+        x: isShowing ? 0 : 230
         Behavior on x {
           NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
         }
@@ -266,20 +266,20 @@ PanelWindow {
         id: mainRect
         anchors.fill: parent
         
-        gradient: Gradient {
-          orientation: Gradient.Vertical 
-          GradientStop { position: 0.08; color: Colors.rightbar_gradient1 }
-          GradientStop { position: 0.52; color: Colors.rightbar_gradient2 }
-          GradientStop { position: 0.67; color: Colors.rightbar_gradient3  }
-          GradientStop { position: 0.99; color: Colors.rightbar_gradient4  }
+        color: "transparent"
+
+        PanelSurface {}
+
+        PanelTitle { id: wpTitle; x: 18; y: 15; width: 120; text: "Wallpaper" }
+        Text {
+          anchors { right: parent.right; rightMargin: 18; baseline: wpTitle.bottom; baselineOffset: -7 }
+          text: wallpaperModel.count > 0 ? (wallpaperList.currentIndex + 1) + "/" + wallpaperModel.count : ""
+          color: DeskTheme.ink
+          font.family: "Josefin Sans"; font.pixelSize: 13
         }
-        radius: 12
-        border.color: Colors.outline_variant
-        border.width: 2 
 
         Column {
-          anchors.fill: parent
-          anchors.margins: 10
+          anchors { fill: parent; leftMargin: 14; rightMargin: 14; topMargin: 52; bottomMargin: 16 }
           clip: true
 
           ListView {
@@ -311,7 +311,7 @@ PanelWindow {
 
             delegate: Item {
               width: wallpaperList.width
-              height: 90
+              height: 104
               property bool pressed: false
               property string wpLower: model.wallpath.toLowerCase()
               property bool isGif: wpLower.endsWith(".gif")
@@ -353,15 +353,14 @@ PanelWindow {
                 Behavior on anchors.margins {
                     NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                 }
-                color: isActive ? Colors.wallpaper_item_active_bg : Colors.wallpaper_item_inactive_bg
-                radius: 8
-                border.color: isActive ? Colors.wallpaper_item_active_border : Colors.wallpaper_item_inactive_border
-                border.width: isActive ? 3 : 2
+                color: isActive ? DeskTheme.ink : DeskTheme.card
+                border.color: isActive ? DeskTheme.ink : DeskTheme.line
+                border.width: isActive ? 3 : 1
 
                 Image {
                   id: thumbImage
                   anchors.fill: parent
-                  anchors.margins: 2
+                  anchors.margins: isActive ? 5 : 1
                   source: (isGif && isActive) ? "" : "file://" + model.thumbpath
                   fillMode: Image.PreserveAspectCrop
                   smooth: true
@@ -380,7 +379,7 @@ PanelWindow {
                 AnimatedImage {
                   id: gifImage
                   anchors.fill: parent
-                  anchors.margins: 2
+                  anchors.margins: isActive ? 5 : 1
                   source: !isActive ? ""
                         : isGif ? "file://" + model.wallpath
                         : (isVideo && previewReady) ? "file://" + previewPath
@@ -391,7 +390,7 @@ PanelWindow {
                   visible: false
                   playing: isActive && (isGif || (isVideo && previewReady))
                   cache: false
-                  sourceSize: Qt.size(130, 90)
+                  sourceSize: Qt.size(186, 104)
                   opacity: status === Image.Ready ? 1 : 0
                 }
 
@@ -402,7 +401,6 @@ PanelWindow {
                   visible: false
                   Rectangle {
                     anchors.fill: parent
-                    radius: 7
                     color: "black"
                   }
                 }
@@ -419,12 +417,19 @@ PanelWindow {
                   }
                 }
 
+                // Pita aksen di item yang sedang dipakai
+                Rectangle {
+                  z: 2
+                  visible: isActive
+                  width: 7; height: parent.height
+                  color: DeskTheme.accent
+                }
+
                 Rectangle {
                   id: loadingPlaceholder
                   anchors.fill: parent
                   anchors.margins: 2
-                  radius: 7
-                  color: Colors.wallpaper_placeholder_bg
+                  color: DeskTheme.card
                   visible: useGif ? gifImage.status !== Image.Ready : thumbImage.status !== Image.Ready
                   property real shimmerPos: 0.0
 
@@ -436,7 +441,6 @@ PanelWindow {
 
                   Rectangle {
                     anchors.fill: parent
-                    radius: 7
                     gradient: Gradient {
                       orientation: Gradient.Horizontal
                       GradientStop { position: 0.0; color: "transparent" }
@@ -491,11 +495,9 @@ PanelWindow {
         // ===== Overlay loading =====
         Rectangle {
           id: loadingOverlay
-          anchors.fill: parent
-          anchors.margins: 2
-          radius: 10
+          anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 8 }
           z: 5
-          color: Colors.rightbar_gradient2
+          color: DeskTheme.panel
 
           opacity: wallpaperPicker.modelReady ? 0 : 1
           visible: opacity > 0
@@ -536,7 +538,7 @@ PanelWindow {
                   width: 7
                   height: 7
                   radius: 3.5
-                  color: Colors.wallpaper_item_active_border
+                  color: DeskTheme.accent
                   opacity: 0.15 + (index / 8) * 0.85
                   x: spinner.width / 2 - width / 2 + Math.cos(index * Math.PI / 4) * 17
                   y: spinner.height / 2 - height / 2 + Math.sin(index * Math.PI / 4) * 17
@@ -547,160 +549,18 @@ PanelWindow {
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: "Loading wallpaper…"
-              color: Qt.rgba(1, 1, 1, 0.7)
-              font.pixelSize: 12
+              color: DeskTheme.ink
+              font.family: "Playfair Display"
+              font.pixelSize: 14
             }
 
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: wallpaperModel.count + " wallpapers"
-              color: Qt.rgba(1, 1, 1, 0.4)
-              font.pixelSize: 10
+              color: DeskTheme.inkDim
+              font.family: "Josefin Sans"
+              font.pixelSize: 12
             }
-          }
-        }
-
-        Connections {
-          target: Colors
-          function onDChanged() {
-            bottomwingWallpaper.requestPaint()
-            bottomwingWallpaper1.requestPaint()
-            topwingWallpaper.requestPaint()
-            topwingWallpaper1.requestPaint()
-          }
-        }
-
-        Rectangle {
-          id: leftWallpaper
-          height: 500
-          width: 10
-          gradient: Gradient {
-            orientation: Gradient.Vertical 
-            GradientStop { position: 0.08; color: Colors.rightbar_gradient1 }
-            GradientStop { position: 0.52; color: Colors.rightbar_gradient2 }
-            GradientStop { position: 0.67; color: Colors.rightbar_gradient3 }
-            GradientStop { position: 0.99; color: Colors.rightbar_gradient4 }
-          }
-          anchors.top: parent.top
-          anchors.right: parent.right
-          z: 10
-        }
-
-        Canvas {
-          id: bottomwingWallpaper
-          width: 14
-          height: 14
-          anchors.bottom: parent.bottom
-          anchors.right: parent.right
-          anchors.rightMargin: -2
-          anchors.bottomMargin: -12
-          z: 10
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.fillStyle = Colors.rightbar_gradient3 
-            ctx.lineWidth = 2
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.lineTo(0, 2)
-            ctx.arc(0, 12, 10, Math.PI/2, 0, false)
-            ctx.lineTo(10, 12)
-            ctx.lineTo(12, 12)
-            ctx.lineTo(12, 0)
-            ctx.lineTo(0, 0)
-            ctx.closePath()
-            ctx.fill()
-          }
-        }
-
-        Canvas {
-          id: bottomwingWallpaper1
-          width: 14
-          height: 14
-          anchors.bottom: parent.bottom
-          anchors.right: parent.right
-          anchors.rightMargin: -2
-          anchors.bottomMargin: -12
-          z: 10
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.fillStyle = Colors.outline_variant
-            ctx.lineWidth = 2
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.lineTo(0, 2)
-            ctx.arc(0, 12, 10, Math.PI/2, 0, false)
-            ctx.lineTo(10, 12)
-            ctx.lineTo(12, 12)
-            ctx.arc(0, 12, 12, 0, Math.PI/2, true)
-            ctx.lineTo(0, 0)
-            ctx.closePath()
-            ctx.fill()
-          }
-        }
-
-        Canvas {
-          id: topwingWallpaper
-          width: 14
-          height: 14
-          anchors.top: parent.top
-          anchors.right: parent.right
-          anchors.rightMargin: -2
-          anchors.topMargin: -12
-          z: 10
-          transform: Scale {
-            origin.x: 7
-            origin.y: 7
-            yScale: -1
-          }
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.fillStyle = Colors.rightbar_gradient2 
-            ctx.lineWidth = 2
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.lineTo(0, 2)
-            ctx.arc(0, 12, 10, Math.PI/2, 0, false)
-            ctx.lineTo(10, 12)
-            ctx.lineTo(12, 12)
-            ctx.lineTo(12, 0)
-            ctx.lineTo(0, 0)
-            ctx.closePath()
-            ctx.fill()
-          }
-        }
-
-        Canvas {
-          id: topwingWallpaper1
-          width: 14
-          height: 14
-          anchors.top: parent.top
-          anchors.right: parent.right
-          anchors.rightMargin: -2
-          anchors.topMargin: -12
-          z: 10
-          transform: Scale {
-            origin.x: 7
-            origin.y: 7
-            yScale: -1
-          }
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.fillStyle = Colors.outline_variant
-            ctx.lineWidth = 2
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.lineTo(0, 2)
-            ctx.arc(0, 12, 10, Math.PI/2, 0, false)
-            ctx.lineTo(10, 12)
-            ctx.lineTo(12, 12)
-            ctx.arc(0, 12, 12, 0, Math.PI/2, true)
-            ctx.lineTo(0, 0)
-            ctx.closePath()
-            ctx.fill()
           }
         }
       }

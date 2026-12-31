@@ -4,14 +4,14 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: root
 
-  implicitWidth: 280
-  implicitHeight: Math.min(contentColumn.implicitHeight + 36, 560)
+  implicitWidth: 348
+  implicitHeight: Math.min(contentColumn.implicitHeight + 50, 560)
 
   property bool isShowing: false
 
@@ -61,7 +61,7 @@ PanelWindow {
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.topMargin: 70
-    anchors.rightMargin: 10
+    anchors.rightMargin: 12
     color: "transparent"
 
     opacity: root.isShowing ? 1 : 0
@@ -81,14 +81,9 @@ PanelWindow {
       anchors.fill: parent
       anchors.leftMargin: 12
       anchors.bottomMargin: 12
-      gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0.1; color: Colors.topbar_gradient5 }
-        GradientStop { position: 0.9; color: Colors.topbar_gradient6 }
-      }
-      radius: 10
-      border.color: Colors.outline_variant
-      border.width: 2
+      color: "transparent"
+
+      PanelSurface {}
 
       MouseArea {              
         anchors.fill: parent
@@ -98,24 +93,21 @@ PanelWindow {
       ColumnLayout {
         id: contentColumn
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 19
         spacing: 8
 
         // Header
         RowLayout {
           Layout.fillWidth: true
-          Text {
+          PanelTitle {
             text: "Audio Devices"
-            color: Colors.header_title
-            font.pixelSize: 14
-            font.bold: true
             Layout.fillWidth: true
           }
           Rectangle {
             width: 20; height: 20
-            color: closeArea.containsMouse ? Colors.close_btn_hovered : "transparent"
-            radius: 4
-            Text { anchors.centerIn: parent; text: "✕"; color: Colors.close_btn_icon; font.pixelSize: 12 }
+            color: closeArea.containsMouse ? DeskTheme.raised : "transparent"
+            radius: 2
+            Text { anchors.centerIn: parent; text: "✕"; color: DeskTheme.ink; font.pixelSize: 12 }
             MouseArea {
               id: closeArea
               anchors.fill: parent
@@ -125,14 +117,14 @@ PanelWindow {
           }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: Colors.divider }
+        PanelLine { Layout.fillWidth: true }
 
         // Output Label
         Text {
           text: "Output"
-          color: Colors.header_title
-          font.pixelSize: 12
-          font.bold: true
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Playfair Display"
         }
 
         ScriptModel {
@@ -154,12 +146,12 @@ PanelWindow {
             width: 3
             contentItem: Rectangle {
               implicitWidth: 2; implicitHeight: 2; radius: 2
-              color: Colors.scrollbar_thumb
+              color: DeskTheme.accent
               opacity: parent.pressed ? 1.0 : parent.hovered ? 0.8 : 0.5
             }
             background: Rectangle {
               implicitWidth: 2; radius: 2
-              color: Colors.scrollbar_track
+              color: Qt.alpha(DeskTheme.ink, 0.14)
               opacity: 0.5
             }
           }
@@ -171,10 +163,10 @@ PanelWindow {
 
             width: ListView.view.width
             height: 44
-            radius: 6
-            color: isDefault
-              ? (Colors.isDark ? Colors.audio_item_active_bg : Qt.alpha(Colors.audio_item_active_bg, 0.3))
-              : Colors.audio_item_inactive_bg
+            radius: 2
+            color: isDefault ? "transparent" : DeskTheme.card
+
+            PaperStrip { visible: isDefault }
 
             RowLayout {
               anchors.fill: parent
@@ -184,30 +176,31 @@ PanelWindow {
 
               Text {
                 text: "󰕾"
-                color: isDefault ? Colors.audio_item_active_icon : Colors.audio_item_inactive_icon
+                color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
                 font.pixelSize: 16
               }
 
               Text {
                 text: modelData.description || modelData.name || ""
-                color: Colors.audio_item_text
-                font.pixelSize: 11
+                color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
+                font.pixelSize: 13
+                font.family: "Playfair Display"
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
 
               Rectangle {
                 width: 40; height: 22
-                radius: 11
-                color: isDefault ? Colors.audio_toggle_active_bg : Colors.audio_toggle_inactive_bg
+                radius: 2
+                color: isDefault ? DeskTheme.accent : Qt.alpha(DeskTheme.ink, 0.14)
                 Behavior on color { ColorAnimation { duration: 150 } }
 
                 Text {
                   anchors.centerIn: parent
                   text: isDefault ? "✓" : "Set"
-                  color: isDefault ? Colors.audio_toggle_active_text : Colors.audio_toggle_inactive_text
-                  font.pixelSize: 10
-                  font.bold: true
+                  color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
+                  font.pixelSize: 12
+                  font.family: "Josefin Sans"
                 }
 
                 MouseArea {
@@ -219,14 +212,14 @@ PanelWindow {
           }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: Colors.divider }
+        PanelLine { Layout.fillWidth: true }
 
         // Input Label
         Text {
           text: "Input"
-          color: Colors.header_title
-          font.pixelSize: 12
-          font.bold: true
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Playfair Display"
         }
 
         ScriptModel {
@@ -248,12 +241,12 @@ PanelWindow {
             width: 3
             contentItem: Rectangle {
               implicitWidth: 2; implicitHeight: 2; radius: 2
-              color: Colors.scrollbar_thumb
+              color: DeskTheme.accent
               opacity: parent.pressed ? 1.0 : parent.hovered ? 0.8 : 0.5
             }
             background: Rectangle {
               implicitWidth: 2; radius: 2
-              color: Colors.scrollbar_track
+              color: Qt.alpha(DeskTheme.ink, 0.14)
               opacity: 0.5
             }
           }
@@ -265,10 +258,10 @@ PanelWindow {
 
             width: ListView.view.width
             height: 44
-            radius: 6
-            color: isDefault
-              ? (Colors.isDark ? Colors.audio_item_active_bg : Qt.alpha(Colors.audio_item_active_bg, 0.3))
-              : Colors.audio_item_inactive_bg
+            radius: 2
+            color: isDefault ? "transparent" : DeskTheme.card
+
+            PaperStrip { visible: isDefault }
 
             RowLayout {
               anchors.fill: parent
@@ -278,30 +271,31 @@ PanelWindow {
 
               Text {
                 text: "󰍬"
-                color: isDefault ? Colors.audio_item_active_icon : Colors.audio_item_inactive_icon
+                color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
                 font.pixelSize: 16
               }
 
               Text {
                 text: modelData.description || modelData.name || ""
-                color: Colors.audio_item_text
-                font.pixelSize: 11
+                color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
+                font.pixelSize: 13
+                font.family: "Playfair Display"
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
 
               Rectangle {
                 width: 40; height: 22
-                radius: 11
-                color: isDefault ? Colors.audio_toggle_active_bg : Colors.audio_toggle_inactive_bg
+                radius: 2
+                color: isDefault ? DeskTheme.accent : Qt.alpha(DeskTheme.ink, 0.14)
                 Behavior on color { ColorAnimation { duration: 150 } }
 
                 Text {
                   anchors.centerIn: parent
                   text: isDefault ? "✓" : "Set"
-                  color: isDefault ? Colors.audio_toggle_active_text : Colors.audio_toggle_inactive_text
-                  font.pixelSize: 10
-                  font.bold: true
+                  color: isDefault ? DeskTheme.onPaper : DeskTheme.ink
+                  font.pixelSize: 12
+                  font.family: "Josefin Sans"
                 }
 
                 MouseArea {

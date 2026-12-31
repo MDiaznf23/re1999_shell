@@ -367,6 +367,16 @@ ShellRoot {
   
   }
 
+  // Bayangan tepi di belakang bar, satu per monitor.
+  Variants {
+    model: Quickshell.screens
+    EdgeScrim {
+      required property var modelData
+      screen: modelData
+      shellHidden: isShellHidden
+    }
+  }
+
   // Satu set bar per monitor.
   Variants {
     model: Quickshell.screens

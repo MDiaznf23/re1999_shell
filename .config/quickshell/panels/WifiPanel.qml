@@ -3,14 +3,14 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: root
 
-  implicitWidth: 280
-  implicitHeight: 320
+  implicitWidth: 348
+  implicitHeight: 420
 
   property bool isShowing: false
   property var networks: []
@@ -150,7 +150,7 @@ PanelWindow {
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.topMargin: 70
-    anchors.rightMargin: 10
+    anchors.rightMargin: 12
     color: "transparent"
 
     opacity: root.isShowing ? 1 : 0
@@ -169,14 +169,9 @@ PanelWindow {
       anchors.fill: parent
       anchors.leftMargin: 12
       anchors.bottomMargin: 12
-      gradient: Gradient {
-        orientation: Gradient.Horizontal 
-        GradientStop { position: 0.1; color: Colors.topbar_gradient5 }
-        GradientStop { position: 0.8; color: Colors.topbar_gradient6 }
-      }
-      radius: 12
-      border.color: Colors.outline_variant
-      border.width: 2
+      color: "transparent"
+
+      PanelSurface {}
 
       MouseArea {              
         anchors.fill: parent
@@ -185,32 +180,29 @@ PanelWindow {
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 19
         spacing: 10
 
         // Header
         RowLayout {
           Layout.fillWidth: true
 
-          Text {
+          PanelTitle {
             text: "Wifi"
-            color: Colors.text_variant1
-            font.pixelSize: 14
-            font.bold: true
             Layout.fillWidth: true
           }
 
           // Scan button
           Rectangle {
             width: 20; height: 20
-            color: scanArea.containsMouse ? Colors.action_btn_hovered : "transparent"
-            radius: 4
+            color: scanArea.containsMouse ? DeskTheme.raised : "transparent"
+            radius: 2
 
             Text {
               id: scanIcon
               anchors.centerIn: parent
               text: "󰑐"
-              color: root.isScanning ? Colors.action_btn_running : Colors.action_btn_icon
+              color: root.isScanning ? DeskTheme.accent : DeskTheme.ink
               font.pixelSize: 14
 
               RotationAnimation on rotation {
@@ -239,12 +231,12 @@ PanelWindow {
           // Close button
           Rectangle {
             width: 20; height: 20
-            color: closeArea.containsMouse ? Colors.close_btn_hovered : "transparent"
-            radius: 4
+            color: closeArea.containsMouse ? DeskTheme.raised : "transparent"
+            radius: 2
             Text {
               anchors.centerIn: parent
               text: "✕"
-              color: Colors.close_btn_icon
+              color: DeskTheme.ink
               font.pixelSize: 12
             }
             MouseArea {
@@ -257,11 +249,7 @@ PanelWindow {
         }
 
         // Divider
-        Rectangle {
-          Layout.fillWidth: true
-          height: 1
-          color: Colors.divider
-        }
+        PanelLine { Layout.fillWidth: true }
 
         // Network list
         Item {
@@ -280,8 +268,9 @@ PanelWindow {
             Text {
               anchors.centerIn: parent
               text: root.networks.length === 0 ? "No Networks" : ""
-              color: Colors.text
-              font.pixelSize: 12
+              color: DeskTheme.ink
+              font.pixelSize: 13
+              font.family: "Playfair Display"
               visible: networkList.count === 0
             }
 
@@ -291,10 +280,11 @@ PanelWindow {
 
               width: networkList.width
               height: 55
-              color: netArea.containsMouse 
-              ? Colors.isDark ? Colors.net_item_hovered : Qt.alpha(Colors.net_item_hovered, 0.3) 
-              : Colors.net_item_bg
-              radius: 6
+              color: modelData.connected ? "transparent"
+              : netArea.containsMouse ? DeskTheme.raised : DeskTheme.card
+              radius: 2
+
+              PaperStrip { visible: netItem.modelData.connected }
 
               Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -342,7 +332,7 @@ PanelWindow {
                     if (s >= 25) return "󰤢"
                     return "󰤯"
                   }
-                  color: modelData.connected ? Colors.net_icon_connected : Colors.net_icon_disconnected
+                  color: modelData.connected ? DeskTheme.onPaper : DeskTheme.ink
                   font.pixelSize: modelData.connected ? 36 : 32
                 }
 
@@ -352,8 +342,9 @@ PanelWindow {
 
                   Text {
                     text: netItem.modelData.ssid
-                    color: Colors.net_ssid_text
-                    font.pixelSize: 12
+                    color: modelData.connected ? DeskTheme.onPaper : DeskTheme.ink
+                    font.pixelSize: 13
+                    font.family: "Playfair Display"
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                   }
@@ -361,30 +352,31 @@ PanelWindow {
                   Text {
                     visible: netItem.modelData.connected
                     text: "Connected"
-                    color: Colors.net_connected_text
-                    font.pixelSize: 10
+                    color: Qt.alpha(DeskTheme.onPaper, 0.75)
+                    font.pixelSize: 12
+                    font.family: "Josefin Sans"
                   }
                 }
 
                 Text {
                   visible: netItem.modelData.secured
                   text: "󰌾"
-                  color: Colors.net_lock_icon
+                  color: modelData.connected ? DeskTheme.onPaper : DeskTheme.inkDim
                   font.pixelSize: 12
                 }
 
                 Rectangle {
                   width: 40; height: 22
-                  radius: 11
-                  color: modelData.connected ? Colors.net_toggle_active_bg : Colors.net_toggle_inactive_bg
+                  radius: 2
+                  color: modelData.connected ? DeskTheme.accent : Qt.alpha(DeskTheme.ink, 0.14)
                   Behavior on color { ColorAnimation { duration: 150 } }
 
                   Text {
                     anchors.centerIn: parent
                     text: netItem.modelData.connected ? "On" : "Off"
-                    color: modelData.connected ? Colors.net_toggle_active_text : Colors.net_toggle_inactive_text
-                    font.pixelSize: 10
-                    font.bold: true
+                    color: modelData.connected ? DeskTheme.onPaper : DeskTheme.ink
+                    font.pixelSize: 12
+                    font.family: "Josefin Sans"
                   }
 
                   MouseArea {
@@ -418,15 +410,15 @@ PanelWindow {
 
               Rectangle {
                 width: 24; height: 24
-                color: backHover.containsMouse ? Colors.pwd_back_btn_hovered : "transparent"
-                radius: 4
+                color: backHover.containsMouse ? DeskTheme.raised : "transparent"
+                radius: 2
 
                 Text {
                   anchors.centerIn: parent
                   text: "󰁍"
                   font.pixelSize: 14
                   font.family: "JetBrainsMono Nerd Font"
-                  color: Colors.pwd_back_btn_icon
+                  color: DeskTheme.ink
                 }
 
                 MouseArea {
@@ -440,22 +432,22 @@ PanelWindow {
 
               Text {
                 text: root.pendingSSID
-                color: Colors.pwd_ssid_text
-                font.pixelSize: 12
-                font.bold: true
+                color: DeskTheme.ink
+                font.pixelSize: 13
+                font.family: "Playfair Display"
                 Layout.fillWidth: true
                 elide: Text.ElideRight
               }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Colors.divider }
+            PanelLine { Layout.fillWidth: true }
 
             Rectangle {
               Layout.fillWidth: true
               height: 36
-              radius: 8
-              color: Colors.pwd_input_bg
-              border.color: passwordField.activeFocus ? Colors.pwd_input_border : Colors.outline_variant
+              radius: 2
+              color: DeskTheme.card
+              border.color: passwordField.activeFocus ? DeskTheme.accent : DeskTheme.line
               border.width: 1
               Behavior on border.color { ColorAnimation { duration: 150 } }
 
@@ -469,11 +461,11 @@ PanelWindow {
                   id: passwordField
                   Layout.fillWidth: true
                   echoMode: showPasswordToggle.checked ? TextInput.Normal : TextInput.Password
-                  color: Colors.pwd_input_text
+                  color: DeskTheme.ink
                   font.pixelSize: 12
                   font.family: "JetBrainsMono Nerd Font"
-                  selectedTextColor: Colors.pwd_input_selected
-                  selectionColor: Colors.pwd_input_selection
+                  selectedTextColor: DeskTheme.onPaper
+                  selectionColor: DeskTheme.accent
                   Keys.onReturnPressed: doConnect()
                   Keys.onEscapePressed: root.showPasswordForm = false
                 }
@@ -487,7 +479,7 @@ PanelWindow {
                     text: showPasswordToggle.checked ? "󰈈" : "󰈉"
                     font.pixelSize: 13
                     font.family: "JetBrainsMono Nerd Font"
-                    color: Colors.pwd_eye_icon
+                    color: DeskTheme.ink
                   }
 
                   MouseArea {
@@ -504,18 +496,18 @@ PanelWindow {
             Rectangle {
               Layout.fillWidth: true
               height: 36
-              radius: 8
-              color: connectBtnHover.containsMouse ? Colors.pwd_connect_hovered : Colors.pwd_connect_bg
+              radius: 2
+              color: connectBtnHover.containsMouse ? DeskTheme.accent : DeskTheme.ink
               Behavior on color { ColorAnimation { duration: 100 } }
 
               Text {
                 anchors.centerIn: parent
                 text: "Connect"
                 color: connectBtnHover.containsMouse
-                ? Colors.pwd_connect_text_hovered
-                : Colors.pwd_connect_text
-                font.pixelSize: 12
-                font.bold: true
+                ? DeskTheme.onPaper
+                : DeskTheme.onPaper
+                font.pixelSize: 13
+                font.family: "Playfair Display"
               }
 
               MouseArea {
@@ -541,10 +533,10 @@ PanelWindow {
       anchors.horizontalCenter: parent.horizontalCenter
       width: Math.min(toastLabel.implicitWidth + 32, parent.width - 48)
       height: 32
-      radius: 16
+      radius: 2
       
-      color: Colors.toast_bg
-      border.color: root.isToastError ? "#FF5252" : Colors.toast_border
+      color: DeskTheme.ink
+      border.color: root.isToastError ? "#FF5252" : DeskTheme.accent
       border.width: 1
       
       opacity: root.showToast ? 1 : 0
@@ -557,9 +549,9 @@ PanelWindow {
         text: root.toastMsg
         width: Math.min(implicitWidth, parent.width - 32) 
         elide: Text.ElideRight
-        color: Colors.toast_text
-        font.pixelSize: 11
-        font.bold: true
+        color: DeskTheme.onPaper
+        font.pixelSize: 13
+        font.family: "Playfair Display"
       }
 
       Timer {

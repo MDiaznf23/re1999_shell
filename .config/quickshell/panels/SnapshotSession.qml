@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: snapshotWindow
@@ -49,16 +49,11 @@ PanelWindow {
   Rectangle {
     id: panel
     anchors.centerIn: parent
-    width: 360
-    height: contentCol.implicitHeight + 40
-    radius: 16
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0.0; color: Colors.background }
-      GradientStop { position: 0.9; color: Colors.background_variant1 }
-    }
-    border.color: Colors.outline_variant
-    border.width: 2
+    width: 400
+    height: contentCol.implicitHeight + 46
+    color: "transparent"
+
+    PanelSurface {}
 
     opacity: isShowing ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -68,32 +63,25 @@ PanelWindow {
     ColumnLayout {
       id: contentCol
       anchors.centerIn: parent
-      width: parent.width - 40
+      width: parent.width - 46
       spacing: 14
 
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: "󰉏  Snapshot Session"
-        font.pixelSize: 15
-        font.weight: Font.Medium
-        color: Colors.text
-      }
+      PanelTitle { Layout.fillWidth: true; text: "Snapshot Session" }
 
       Text {
-          Layout.alignment: Qt.AlignHCenter
           text: "Stay on current workspace while saving"
-          font.pixelSize: 10
-          color: Colors.text_variant1
+          font.pixelSize: 13
+          font.family: "Josefin Sans"
+          color: DeskTheme.inkDim
       }
 
       // Session Name input
       Rectangle {
         Layout.fillWidth: true
         height: 40
-        radius: 10
-        color: Qt.alpha(Colors.snapshot_input_bg, 0.8)
-        border.color: sessionNameInput.activeFocus ? Colors.snapshot_input_border : Colors.outline_variant
-        border.width: 2
+        color: DeskTheme.card
+        border.color: sessionNameInput.activeFocus ? DeskTheme.accent : DeskTheme.line
+        border.width: 1
         Behavior on border.color { ColorAnimation { duration: 150 } }
 
         RowLayout {
@@ -104,16 +92,17 @@ PanelWindow {
           Text {
             text: "󰑕"
             font.pixelSize: 16
-            color: Colors.text_variant1
+            color: DeskTheme.ink
           }
 
           TextInput {
             id: sessionNameInput
             Layout.fillWidth: true
-            font.pixelSize: 13
-            color: Colors.snapshot_input_text
-            selectionColor: Colors.snapshot_input_selection
-            selectedTextColor: Colors.snapshot_input_selected_text
+            font.pixelSize: 15
+            font.family: "Playfair Display"
+            color: DeskTheme.ink
+            selectionColor: DeskTheme.accent
+            selectedTextColor: DeskTheme.onPaper
 
             Keys.onPressed: (event) => {
               if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -128,8 +117,8 @@ PanelWindow {
             Text {
               visible: parent.text === ""
               text: "Session name..."
-              color: Colors.snapshot_input_placeholder
-              font.pixelSize: parent.font.pixelSize
+              color: DeskTheme.inkDim
+              font: parent.font
             }
           }
         }
@@ -139,10 +128,9 @@ PanelWindow {
       Rectangle {
         Layout.fillWidth: true
         height: 40
-        radius: 10
-        color: Qt.alpha(Colors.snapshot_input_bg, 0.8)
-        border.color: sessionIconInput.activeFocus ? Colors.snapshot_input_border : Colors.outline_variant
-        border.width: 2
+        color: DeskTheme.card
+        border.color: sessionIconInput.activeFocus ? DeskTheme.accent : DeskTheme.line
+        border.width: 1
         Behavior on border.color { ColorAnimation { duration: 150 } }
 
         RowLayout {
@@ -153,16 +141,17 @@ PanelWindow {
           Text {
             text: "󰀻"
             font.pixelSize: 16
-            color: Colors.snapshot_input_icon
+            color: DeskTheme.ink
           }
 
           TextInput {
             id: sessionIconInput
             Layout.fillWidth: true
-            font.pixelSize: 13
-            color: Colors.snapshot_input_text
-            selectionColor: Colors.snapshot_input_selection
-            selectedTextColor: Colors.snapshot_input_selected_text
+            font.pixelSize: 15
+            font.family: "Playfair Display"
+            color: DeskTheme.ink
+            selectionColor: DeskTheme.accent
+            selectedTextColor: DeskTheme.onPaper
 
             Keys.onPressed: (event) => {
               if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -177,8 +166,8 @@ PanelWindow {
             Text {
               visible: parent.text === ""
               text: "Icon (default: 󰘚 )"
-              color: Colors.text_variant1
-              font.pixelSize: parent.font.pixelSize
+              color: DeskTheme.inkDim
+              font: parent.font
             }
           }
         }
@@ -187,13 +176,12 @@ PanelWindow {
       Rectangle {
         Layout.fillWidth: true
         implicitHeight: warningRow.implicitHeight + 16
-        radius: 8
         color: currentLayout === "dwindle"
-          ? Qt.alpha(Colors.snapshot_warning_bg, 0.1)
-          : Qt.alpha(Colors.snapshot_info_bg, 0.1)
+          ? Qt.alpha(DeskTheme.accent, 0.14)
+          : DeskTheme.card
         border.color: currentLayout === "dwindle"
-            ? Qt.alpha(Colors.snapshot_warning_border, 0.3)
-            : Qt.alpha(Colors.snapshot_info_border, 0.3)
+            ? Qt.alpha(DeskTheme.accent, 0.5)
+            : DeskTheme.line
         border.width: 1
 
         RowLayout {
@@ -210,27 +198,25 @@ PanelWindow {
             text: currentLayout === "dwindle"
                 ? "Current layout is Dwindle — all windows will be snapshotted with equal size. Switch to Master (Super+Shift+M) for custom sizing."
                 : "Current layout is Master — window sizes will be snapshotted as arranged."
-            font.pixelSize: 10
-            color: currentLayout === "dwindle" ? Colors.snapshot_warning_text : Colors.snapshot_info_text
+            font.pixelSize: 13
+            font.family: "Josefin Sans"
+            color: DeskTheme.ink
             wrapMode: Text.WordWrap
           }
         }
       }
       // Save button
-      Rectangle {
+      Item {
         Layout.fillWidth: true
-        height: 40
-        radius: 10
-        color: saveHover.containsMouse
-          ? Colors.snapshot_save_hovered : Colors.snapshot_save_bg
-        Behavior on color { ColorAnimation { duration: 150 } }
+        implicitHeight: 44
 
+        PaperStrip { opacity: saveHover.containsMouse ? 0.85 : 1 }
         Text {
           anchors.centerIn: parent
-          text: "󰉏  Save Session"
-          font.pixelSize: 13
-          font.weight: Font.Medium
-          color: Colors.text
+          text: "Save Session"
+          color: DeskTheme.onPaper
+          font.family: "Playfair Display"
+          font.pixelSize: 16
         }
 
         MouseArea {

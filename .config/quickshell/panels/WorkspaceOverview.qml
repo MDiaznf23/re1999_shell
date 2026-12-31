@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: workspaceOverview
@@ -91,16 +91,11 @@ PanelWindow {
     id: panel
     anchors.centerIn: parent
     width: parent.width - 42
-    height: contentColumn.implicitHeight + 40
+    height: contentColumn.implicitHeight + 46
 
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0.0; color: Colors.background }
-      GradientStop { position: 0.9; color: Colors.background_variant1 }
-    }
-    radius: 16
-    border.color: Colors.outline_variant
-    border.width: 2
+    color: "transparent"
+
+    PanelSurface {}
 
     opacity: isShowing ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -117,35 +112,25 @@ PanelWindow {
         top: parent.top
         left: parent.left
         right: parent.right
-        margins: 20
+        margins: 23
       }
       spacing: 16
 
       RowLayout {
         Layout.fillWidth: true
-        Text {
-          text: "Workspace Overview"
-          color: Colors.text
-          font.pixelSize: 16
-          font.bold: true
-          font.family: "JetBrainsMono Nerd Font"
-        }
+        PanelTitle { text: "Workspace Overview" }
         Item { Layout.fillWidth: true }
         Text {
           text: workspaceOverview.draggingWindow
             ? "Drop to workspace to move"
             : "← → ↑ ↓ navigate  •  Enter switch  •  Drag to move  •  ✕ close  •  Esc exit"
-          color: Colors.text_variant1
-          font.pixelSize: 10
-          font.family: "JetBrainsMono Nerd Font"
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Josefin Sans"
         }
       }
 
-      Rectangle {
-        Layout.fillWidth: true
-        height: 1
-        color: Colors.outline_variant
-      }
+      PanelLine { Layout.fillWidth: true }
 
       Flow {
         id: workspaceRow
@@ -167,19 +152,18 @@ PanelWindow {
               var cols = Math.min(workspaceOverview.workspaceList.length, 5)
               return (workspaceRow.width - (cols - 1) * 12) / cols
             }
-            height: 160
+            height: 206
 
             color: isDropTarget
-              ? Qt.alpha(Colors.ws_card_drop_bg, 0.25)
+              ? Qt.alpha(DeskTheme.accent, 0.25)
               : isActive
-                ? Qt.alpha(Colors.ws_card_active_bg, Colors.isDark ? 1.0 : 0.7)
-                : Colors.ws_card_inactive_bg
+                ? DeskTheme.raised
+                : DeskTheme.card
 
-            radius: 10
-            border.color: isDropTarget ? Colors.ws_card_drop_border
-              : isKeySelected ? Colors.ws_card_key_border
-              : isActive ? Colors.ws_card_active_border
-              : Colors.ws_card_inactive_border
+            border.color: isDropTarget ? DeskTheme.accent
+              : isKeySelected ? DeskTheme.accent
+              : isActive ? DeskTheme.line
+              : DeskTheme.line
             border.width: isDropTarget || isKeySelected ? 2 : 1
 
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -221,24 +205,26 @@ PanelWindow {
               anchors.margins: 8
               spacing: 6
 
-              RowLayout {
+              // Kepala kartu: workspace aktif memakai kertas
+              Item {
                 Layout.fillWidth: true
-                spacing: 6
+                implicitHeight: 32
+                PaperStrip { visible: wsCard.isActive }
+                Rectangle { visible: !wsCard.isActive; width: parent.width; height: 1; anchors.bottom: parent.bottom; color: DeskTheme.line }
 
-                Rectangle {
-                  width: 20; height: 20
-                  radius: 10
-                  color: wsCard.isActive ? Colors.ws_badge_active_bg
-                    : wsCard.isKeySelected ? Qt.alpha(Colors.ws_badge_key_bg, 0.3)
-                    : Colors.ws_badge_inactive_bg
+              RowLayout {
+                anchors { fill: parent; leftMargin: wsCard.isActive ? 20 : 6; rightMargin: 8 }
+                spacing: 8
 
+                Item {
+                  implicitWidth: wsNumber.implicitWidth; implicitHeight: 20
                   Text {
+                    id: wsNumber
                     anchors.centerIn: parent
                     text: wsData.id
-                    color: wsCard.isActive ? Colors.ws_badge_active_text : Colors.ws_badge_inactive_text
-                    font.pixelSize: 10
-                    font.bold: true
-                    font.family: "JetBrainsMono Nerd Font"
+                    color: wsCard.isActive ? DeskTheme.onPaper : DeskTheme.ink
+                    font.pixelSize: 18
+                    font.family: "Playfair Display"
                   }
                 }
 
@@ -248,18 +234,13 @@ PanelWindow {
                     : (wsData.apps && wsData.apps.length > 0
                         ? wsData.apps.length + " app" + (wsData.apps.length > 1 ? "s" : "")
                         : "empty")
-                  color: wsCard.isActive ? Colors.ws_status_active : Colors.ws_status_inactive
-                  font.pixelSize: 9
-                  font.family: "JetBrainsMono Nerd Font"
+                  color: wsCard.isActive ? DeskTheme.onPaper : DeskTheme.inkDim
+                  font.pixelSize: 13
+                  font.family: "Josefin Sans"
+                  horizontalAlignment: Text.AlignRight
                   Layout.fillWidth: true
                 }
               }
-
-              Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Colors.outline_variant
-                opacity: 0.5
               }
 
               Item {
@@ -278,7 +259,7 @@ PanelWindow {
                       id: appItem
                       property var appData: modelData
                       width: parent.width
-                      height: 24
+                      height: 26
 
                       property bool isBeingDragged: workspaceOverview.draggingWindow
                         && workspaceOverview.draggingClass === appData.class
@@ -286,9 +267,8 @@ PanelWindow {
 
                       Rectangle {
                         anchors.fill: parent
-                        radius: 5
                         color: appHoverHandler.hovered && !workspaceOverview.draggingWindow
-                          ? Colors.ws_app_hovered_bg
+                          ? DeskTheme.raised
                           : "transparent"
                         opacity: appItem.isBeingDragged ? 0.3 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -300,8 +280,8 @@ PanelWindow {
                           spacing: 6
 
                           Image {
-                            Layout.preferredWidth: 16
-                            Layout.preferredHeight: 16
+                            Layout.preferredWidth: 18
+                            Layout.preferredHeight: 18
                             source: {
                               var cls = appData.class ? appData.class.toLowerCase() : ""
                               if (!cls) return "image://icon/application-x-executable"
@@ -310,24 +290,24 @@ PanelWindow {
                               path = Quickshell.iconPath(appData.class, true)
                               return path || "image://icon/application-x-executable"
                             }
-                            sourceSize: Qt.size(16, 16)
+                            sourceSize: Qt.size(18, 18)
                             fillMode: Image.PreserveAspectFit
                             onStatusChanged: if (status === Image.Error) source = "image://icon/application-x-executable"
                           }
 
                           Text {
                             text: appData.title || appData.class || "Unknown"
-                            color: Colors.ws_app_title
-                            font.pixelSize: 9
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: DeskTheme.ink
+                            font.pixelSize: 13
+                            font.family: "Josefin Sans"
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                           }
 
                           Text {
                             text: "✕"
-                            color: Colors.ws_app_close_icon 
-                            font.pixelSize: 8
+                            color: DeskTheme.ink 
+                            font.pixelSize: 11
                             visible: appHoverHandler.hovered && !workspaceOverview.draggingWindow
                             MouseArea {
                               anchors.fill: parent
@@ -375,9 +355,9 @@ PanelWindow {
                   Text {
                     visible: wsData.apps && wsData.apps.length > 5
                     text: "+" + ((wsData.apps ? wsData.apps.length : 0) - 5) + " more"
-                    color: Colors.ws_more_text
-                    font.pixelSize: 9
-                    font.family: "JetBrainsMono Nerd Font"
+                    color: DeskTheme.inkDim
+                    font.pixelSize: 13
+                    font.family: "Josefin Sans"
                     leftPadding: 5
                   }
 
@@ -388,9 +368,9 @@ PanelWindow {
                     Text {
                       anchors.centerIn: parent
                       text: "empty"
-                      color: Colors.outline_variant
-                      font.pixelSize: 9
-                      font.family: "JetBrainsMono Nerd Font"
+                      color: DeskTheme.inkDim
+                      font.pixelSize: 13
+                      font.family: "Josefin Sans"
                     }
                   }
                 }
@@ -412,9 +392,8 @@ PanelWindow {
       id: dragVisual
       width: 140
       height: 24
-      radius: 6
-      color: Colors.drag_visual_bg
-      border.color: Colors.drag_visual_border
+      color: DeskTheme.panel
+      border.color: DeskTheme.accent
       border.width: 1
       visible: workspaceOverview.draggingWindow
       x: workspaceOverview.ghostX
@@ -447,9 +426,9 @@ PanelWindow {
 
         Text {
           text: workspaceOverview.draggingTitle || workspaceOverview.draggingClass
-          color: Colors.text
-          font.pixelSize: 9
-          font.family: "JetBrainsMono Nerd Font"
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Josefin Sans"
           elide: Text.ElideRight
           Layout.fillWidth: true
         }

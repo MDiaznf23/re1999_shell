@@ -1,12 +1,10 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import QtQuick.Controls
 import Quickshell.Wayland
 import Quickshell.Io
-import Qt5Compat.GraphicalEffects
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: root
@@ -195,346 +193,183 @@ PanelWindow {
     }
   }
 
-  Rectangle {
+  Item {
     id: mainRect
-    width: 530
+    width: 560
     height: 500
-    x: 72
+    x: 84
     y: 168
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0.1; color: Colors.topbar_gradient1  }
-      GradientStop { position: 0.5; color: Colors.topbar_gradient2 }
-      GradientStop { position: 0.99; color: Colors.topbar_gradient3 }
-    }
-
-    radius: 12
-    border.color: Colors.outline_variant
-    border.width: 2
-
-    Rectangle {
-      anchors.fill: parent
-      anchors.margins: 4
-      radius: 9
-      color: "transparent"
-      border.color: "#a3895c"
-      border.width: 1
-    }
 
     opacity: root.isShowing ? 1 : 0
-    Behavior on opacity {
-      NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
-    }
+    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     transform: Translate {
-      y: root.isShowing ? 0 : -420
-      Behavior on y {
-        NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+      x: root.isShowing ? 0 : -40
+      Behavior on x { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    }
+
+    PanelSurface {}
+
+    // Kolom kategori sedikit lebih gelap dari kolom aplikasi
+    Rectangle {
+      x: 7; y: 7
+      width: 191; height: parent.height - 14
+      color: Qt.alpha(DeskTheme.shade, 0.55)
+    }
+    Rectangle { x: 198; y: 7; width: 1; height: parent.height - 14; color: DeskTheme.line }
+
+    // ── Kategori ────────────────────────────────────────────────────────────
+    PanelTitle { id: catTitle; x: 22; y: 20; width: 160; text: "Categories" }
+
+    ListView {
+      id: catList
+      anchors { left: parent.left; leftMargin: 14; top: catTitle.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 16 }
+      width: 178
+      clip: true
+      spacing: 3
+      model: categoryModel
+      currentIndex: root.currentCategoryIndex
+      boundsBehavior: Flickable.StopAtBounds
+
+      delegate: MouseArea {
+        id: catItem
+        required property int index
+        required property string categoryName
+        readonly property bool selected: root.currentCategoryIndex === index
+        width: ListView.view.width
+        height: 36
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        Rectangle {
+          anchors.fill: parent
+          visible: !catItem.selected
+          color: catItem.containsMouse ? DeskTheme.raised : "transparent"
+          Behavior on color { ColorAnimation { duration: 120 } }
+        }
+        PaperStrip { visible: catItem.selected }
+
+        Text {
+          anchors { left: parent.left; right: catCount.left; leftMargin: catItem.selected ? 22 : 10; rightMargin: 8; verticalCenter: parent.verticalCenter }
+          text: catItem.categoryName
+          color: catItem.selected ? DeskTheme.onPaper : DeskTheme.ink
+          elide: Text.ElideRight
+          font.family: "Playfair Display"
+          font.pixelSize: 15
+          Behavior on anchors.leftMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        }
+        Text {
+          id: catCount
+          anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
+          text: (root.categoryApps[catItem.categoryName] || []).length
+          color: catItem.selected ? DeskTheme.onPaper : DeskTheme.inkDim
+          font.family: "Playfair Display"
+          font.pixelSize: 14
+        }
+
+        onClicked: {
+          root.currentCategoryIndex = index
+          root.updateAppList()
+          appList.positionViewAtBeginning()
+        }
       }
     }
 
-    ColumnLayout {
-      anchors.fill: parent
-      spacing: 0
+    // ── Aplikasi ────────────────────────────────────────────────────────────
+    PanelTitle {
+      id: appTitle
+      x: 216; y: 20; width: 240
+      text: root.categories[root.currentCategoryIndex] || "Applications"
+    }
+    Text {
+      anchors { right: parent.right; rightMargin: 22; baseline: appTitle.bottom; baselineOffset: -7 }
+      text: appListModel.count + (appListModel.count === 1 ? " app" : " apps")
+      color: DeskTheme.ink
+      font.family: "Josefin Sans"
+      font.pixelSize: 13
+    }
 
-      RowLayout {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        spacing: 0
+    ListView {
+      id: appList
+      anchors { left: parent.left; leftMargin: 208; right: parent.right; rightMargin: 14; top: appTitle.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 16 }
+      clip: true
+      spacing: 3
+      model: appListModel
+      boundsBehavior: Flickable.StopAtBounds
 
-        Item {
-          Layout.fillHeight: true
-          Layout.preferredWidth: 192
+      ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded
+        width: 4
+        contentItem: Rectangle { implicitWidth: 3; color: DeskTheme.accent; opacity: parent.pressed ? 1.0 : 0.6 }
+        background: Item {}
+      }
 
-          Rectangle {
-            anchors.fill: parent
-            color: "transparent"
+      delegate: MouseArea {
+        id: appItem
+        width: ListView.view.width - 8
+        height: 50
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
 
-            ColumnLayout {
-              anchors.fill: parent
-              anchors.rightMargin: 10
-              anchors.topMargin: 10 
-              anchors.bottomMargin: 10 
-              anchors.leftMargin: 12
-              spacing: 8
+        onClicked: {
+          model.desktopEntry.execute()
+          root.requestClose()
+        }
 
-              Text {
-                text: "Categories"
-                color: Colors.text
-                font.bold: true
-                font.pixelSize: 14
-                font.family: "Playfair Display"
-              }
+        Rectangle {
+          anchors.fill: parent
+          color: appItem.containsMouse ? DeskTheme.raised : "transparent"
+          Behavior on color { ColorAnimation { duration: 120 } }
+        }
+        Rectangle {
+          width: 3; height: appItem.containsMouse ? parent.height : 0
+          anchors.verticalCenter: parent.verticalCenter
+          color: DeskTheme.accent
+          Behavior on height { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        }
 
-              Row {
-                Layout.fillWidth: true
-                spacing: 3
-                Repeater {
-                  model: 60
-                  Rectangle { width: 2; height: 1; color: "#a3895c"; opacity: 0.6 }
-                }
-              }
-
-              Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-
-                ListView {
-                  anchors.fill: parent
-                  model: categoryModel
-                  spacing: 4
-                  currentIndex: root.currentCategoryIndex
-
-                  ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
-                    width: 3
-                    contentItem: Rectangle {
-                      implicitWidth: 2
-                      implicitHeight: 2
-                      radius: 2
-                      color: Colors.scrollbar_thumb
-                      opacity: parent.pressed ? 1.0 : parent.hovered ? 0.8 : 0.5
-                    }
-                    background: Rectangle {
-                      implicitWidth: 2
-                      radius: 2
-                      color: Colors.scrollbar_track
-                      opacity: 0.5
-                    }
-                  }
-
-                  delegate: MouseArea {
-                    width: ListView.view.width
-                    height: 35
-                    hoverEnabled: true
-
-                    Rectangle {
-                      anchors.fill: parent
-                      anchors.rightMargin: 5
-                      color: {
-                        if (root.currentCategoryIndex === index)
-                          return Qt.alpha("#8a5636", 0.5)
-                        if (parent.containsMouse)
-                          return Qt.alpha("#8a5636", 0.3)
-                        return "transparent"
-                      }
-                      radius: 6
-
-                      RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        spacing: 8
-
-                        Text {
-                          text: "✦"
-                          visible: root.currentCategoryIndex === index
-                          color: "#d9b26a"
-                          font.pixelSize: 10
-                        }
-
-                        Text {
-                          text: model.categoryName
-                          color: root.currentCategoryIndex === index ? Colors.text : Colors.text_variant1 
-                          font.pixelSize: 12
-                          font.family: "Playfair Display"
-                          Layout.fillWidth: true
-                        }
-                      }
-                    }
-
-                    onClicked: {
-                      root.currentCategoryIndex = index
-                      root.updateAppList()
-                    }
-                  }
-                }
-              }
-            }
+        Image {
+          id: appIcon
+          x: 12
+          anchors.verticalCenter: parent.verticalCenter
+          width: 32; height: 32
+          source: {
+            if (!model.icon) return "image://icon/application-x-executable"
+            if (model.icon.startsWith("/")) return Qt.resolvedUrl(model.icon)
+            var path = Quickshell.iconPath(model.icon, true)
+            if (!path) return Qt.resolvedUrl(Quickshell.shellDir + "/assets/error.png")
+            return path
+          }
+          sourceSize: Qt.size(32, 32)
+          fillMode: Image.PreserveAspectFit
+          onStatusChanged: {
+            if (status === Image.Error)
+              source = "image://icon/application-x-executable"
           }
         }
 
-        Item {
-          Layout.preferredWidth: 2
-          Layout.fillHeight: true
-          clip: true
-
-          Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            spacing: 4
-            Repeater {
-              model: 90
-              Rectangle {
-                width: 1
-                height: 4
-                color: "#a3895c"
-                opacity: 0.6
-              }
-            }
+        Column {
+          anchors { left: appIcon.right; leftMargin: 13; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+          spacing: 1
+          Text {
+            width: parent.width
+            text: model.name
+            color: DeskTheme.ink
+            elide: Text.ElideRight
+            font.family: "Playfair Display"
+            font.pixelSize: 15
           }
-        }
-
-        Item {
-          Layout.fillHeight: true
-          Layout.fillWidth: true
-
-          Rectangle {
-            anchors.fill: parent
-            anchors.rightMargin: 12
-            color: "transparent"
-
-            ColumnLayout {
-              anchors.fill: parent
-              anchors.rightMargin: 0
-              anchors.topMargin: 10 
-              anchors.bottomMargin: 10 
-              anchors.leftMargin: 12
-              spacing: 8
-
-              RowLayout {
-                Layout.fillWidth: true
-
-                Text {
-                  text: root.categories[root.currentCategoryIndex] || "Applications"
-                  color: Colors.text
-                  font.bold: true
-                  font.pixelSize: 14
-                  font.family: "Playfair Display"
-                  Layout.fillWidth: true
-                }
-
-                Text {
-                  text: appListModel.count + " apps"
-                  color: Colors.text
-                  font.pixelSize: 11
-                  font.family: "Playfair Display"
-                }
-              }
-
-              Row {
-                Layout.fillWidth: true
-                spacing: 3
-                Repeater {
-                  model: 60
-                  Rectangle { width: 2; height: 1; color: "#a3895c"; opacity: 0.6 }
-                }
-              }
-
-              Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-
-                ListView {
-                  anchors.fill: parent
-                  model: appListModel
-                  spacing: 4
-
-                  ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
-                    width: 3
-                    contentItem: Rectangle {
-                      implicitWidth: 4
-                      implicitHeight: 4
-                      radius: 2
-                      color: Colors.scrollbar_thumb
-                      opacity: parent.pressed ? 1.0 : parent.hovered ? 0.8 : 0.5
-                    }
-                    background: Rectangle {
-                      implicitWidth: 4
-                      radius: 2
-                      color: Colors.scrollbar_track
-                      opacity: 0.5
-                    }
-                  }
-
-                  delegate: MouseArea {
-                    width: ListView.view.width
-                    height: 45
-                    hoverEnabled: true
-
-                    acceptedButtons: Qt.LeftButton
-
-                    onClicked: (mouse) => {
-                      model.desktopEntry.execute()
-                      root.requestClose()
-                    }
-
-                    Rectangle {
-                      anchors.fill: parent
-                      anchors.rightMargin: 5
-                      color: parent.containsMouse ? "#332c2014" : "transparent"
-                      border.color: parent.containsMouse ? "#a3895c" : "transparent"
-                      border.width: 1
-                      radius: 6
-
-                      RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 12
-                        spacing: 12
-
-                        Rectangle {
-                          Layout.preferredWidth: 32
-                          Layout.preferredHeight: 32
-                          color: "#1c1712"
-                          radius: 4
-                          border.color: "#a3895c"
-                          border.width: 1
-
-                          Image {
-                            anchors.centerIn: parent
-                            width: 24
-                            height: 24
-                            source: {
-                              if (!model.icon) return "image://icon/application-x-executable"
-                              if (model.icon.startsWith("/")) return Qt.resolvedUrl(model.icon)
-                              var path = Quickshell.iconPath(model.icon, true)
-                              if (!path) return Qt.resolvedUrl(Quickshell.shellDir + "/assets/error.png")
-                              return path
-                            }
-                            sourceSize: Qt.size(24, 24)
-                            fillMode: Image.PreserveAspectFit
-
-                            onStatusChanged: {
-                              if (status === Image.Error)
-                                source = "image://icon/application-x-executable"
-                            }
-                          }
-                        }
-
-                        ColumnLayout {
-                          Layout.fillWidth: true
-                          spacing: 2
-
-                          Text {
-                            text: model.name
-                            color: Colors.text
-                            font.pixelSize: 13
-                            font.family: "Josefin Sans" 
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                          }
-
-                          Text {
-                            text: model.comment || "No description"
-                            color: Colors.text
-                            font.pixelSize: 10
-                            font.family: "Josefin Sans"
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+          Text {
+            width: parent.width
+            visible: text !== ""
+            text: model.comment || ""
+            color: DeskTheme.inkDim
+            elide: Text.ElideRight
+            font.family: "Josefin Sans"
+            font.pixelSize: 12
           }
         }
       }
     }
-  } 
+  }
 }

@@ -4,14 +4,14 @@ import Quickshell
 import Quickshell.Wayland
 import Qt5Compat.GraphicalEffects
 import Quickshell.Bluetooth
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: root
 
-  implicitWidth: 280
-  implicitHeight: 320
+  implicitWidth: 348
+  implicitHeight: 420
 
   property bool isShowing: false
   property string toastMsg: ""
@@ -66,7 +66,7 @@ PanelWindow {
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.topMargin: 70
-    anchors.rightMargin: 10
+    anchors.rightMargin: 12
     color: "transparent" 
 
     opacity: root.isShowing ? 1 : 0
@@ -85,14 +85,9 @@ PanelWindow {
       anchors.fill: parent
       anchors.leftMargin: 12
       anchors.bottomMargin: 12
-      gradient: Gradient {
-        orientation: Gradient.Horizontal 
-        GradientStop { position: 0.1; color: Colors.topbar_gradient5 }
-        GradientStop { position: 0.8; color: Colors.topbar_gradient6 }
-      }
-      radius: 10
-      border.color: Colors.outline_variant
-      border.width: 2
+      color: "transparent"
+
+      PanelSurface {}
 
       MouseArea {              
         anchors.fill: parent
@@ -101,24 +96,21 @@ PanelWindow {
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 19
         spacing: 10
 
         RowLayout {
           Layout.fillWidth: true
 
-          Text {
+          PanelTitle {
             text: "Bluetooth"
-            color: Colors.header_title 
-            font.pixelSize: 14
-            font.bold: true
             Layout.fillWidth: true
           }
 
           Rectangle {
             width: 32; height: 16
-            radius: 8
-            color: BluetoothService.enabled ? Colors.bt_toggle_active_bg : Colors.bt_toggle_inactive_bg
+            radius: 2
+            color: BluetoothService.enabled ? DeskTheme.accent : Qt.alpha(DeskTheme.ink, 0.14)
 
             Behavior on color {
               ColorAnimation { duration: 150 }
@@ -126,8 +118,8 @@ PanelWindow {
 
             Rectangle {
               width: 12; height: 12
-              radius: 8
-              color: Colors.bt_toggle_knob
+              radius: 2
+              color: DeskTheme.ink
               anchors.verticalCenter: parent.verticalCenter
               x: BluetoothService.enabled ? 18 : 3
 
@@ -144,12 +136,12 @@ PanelWindow {
 
           Rectangle {
             width: 20; height: 20
-            color: closeArea.containsMouse ? Colors.close_btn_hovered : "transparent"
-            radius: 4
+            color: closeArea.containsMouse ? DeskTheme.raised : "transparent"
+            radius: 2
             Text {
               anchors.centerIn: parent
               text: "✕"
-              color: Colors.close_btn_icon
+              color: DeskTheme.ink
               font.pixelSize: 12
             }
             MouseArea {
@@ -161,25 +153,23 @@ PanelWindow {
           }
         }
 
-        Rectangle {
-          Layout.fillWidth: true
-          height: 1
-          color: Colors.divider
-        }
+        PanelLine { Layout.fillWidth: true }
 
         Text {
           visible: !BluetoothService.available
           text: "No adapter Bluetooth"
-          color: Colors.text_variant1
-          font.pixelSize: 12
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Playfair Display"
           Layout.alignment: Qt.AlignHCenter
         }
 
         Text {
           visible: BluetoothService.available && !BluetoothService.enabled
           text: "Bluetooth is off"
-          color: Colors.text_variant1
-          font.pixelSize: 12
+          color: DeskTheme.ink
+          font.pixelSize: 13
+          font.family: "Playfair Display"
           Layout.alignment: Qt.AlignHCenter
         }
 
@@ -195,8 +185,9 @@ PanelWindow {
           Text {
             anchors.centerIn: parent
             text: "No devices"
-            color: Colors.text_variant1
-            font.pixelSize: 12
+            color: DeskTheme.ink
+            font.pixelSize: 13
+            font.family: "Playfair Display"
             visible: deviceList.count === 0
           }
 
@@ -215,10 +206,10 @@ PanelWindow {
 
             width: deviceList.width
             height: 55
-            color: deviceArea.containsMouse
-                ? Colors.isDark ? Colors.bt_device_item_hovered : Qt.alpha(Colors.bt_device_item_hovered, 0.3)
-                : Colors.bt_device_item_bg
-            radius: 6
+            color: isConnected ? "transparent" : deviceArea.containsMouse ? DeskTheme.raised : DeskTheme.card
+            radius: 2
+
+            PaperStrip { visible: deviceItem.isConnected }
 
             Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -240,7 +231,7 @@ PanelWindow {
                         if (ic.includes("computer")) return "󰇄"
                         return "󰂯"
                     }
-                    color: deviceItem.isConnected ? Colors.bt_device_icon_connected : Colors.bt_device_icon_disconnected
+                    color: deviceItem.isConnected ? DeskTheme.onPaper : DeskTheme.ink
                     font.pixelSize: 32
                 }
 
@@ -250,8 +241,9 @@ PanelWindow {
 
                     Text {
                         text: deviceItem.modelData.name
-                        color: Colors.bt_device_name
-                        font.pixelSize: 12
+                        color: deviceItem.isConnected ? DeskTheme.onPaper : DeskTheme.ink
+                        font.pixelSize: 13
+                        font.family: "Playfair Display"
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -265,33 +257,34 @@ PanelWindow {
                             return ""
                         }
                         color: deviceItem.isProcessing
-                            ? Colors.bt_device_status_processing
+                            ? (deviceItem.isConnected ? DeskTheme.onPaper : DeskTheme.accent)
                             : deviceItem.isConnected
-                                ? Colors.bt_device_status_connected
-                                : Colors.bt_device_status_paired
-                        font.pixelSize: 10
+                                ? Qt.alpha(DeskTheme.onPaper, 0.75)
+                                : DeskTheme.inkDim
+                        font.pixelSize: 12
+                        font.family: "Josefin Sans"
                     }
                 }
 
                 Rectangle {
                     width: 40; height: 22
-                    radius: 11
+                    radius: 2
                     color: deviceItem.isProcessing
-                        ? Colors.bt_device_toggle_loading_bg
+                        ? DeskTheme.accent
                         : deviceItem.isConnected
-                            ? Colors.bt_device_toggle_active_bg
-                            : Colors.bt_device_toggle_inactive_bg
+                            ? DeskTheme.accent
+                            : Qt.alpha(DeskTheme.ink, 0.14)
                     Behavior on color { ColorAnimation { duration: 150 } }
                     Text {
                         anchors.centerIn: parent
                         text: deviceItem.isProcessing ? "..." : (deviceItem.isConnected ? "On" : "Off")
                         color: deviceItem.isProcessing
-                            ? Colors.bt_device_toggle_loading_text
+                            ? DeskTheme.onPaper
                             : deviceItem.isConnected
-                                ? Colors.bt_device_toggle_active_text
-                                : Colors.bt_device_toggle_inactive_text
-                        font.pixelSize: 10
-                        font.bold: true
+                                ? DeskTheme.onPaper
+                                : DeskTheme.ink
+                        font.pixelSize: 12
+                        font.family: "Josefin Sans"
                     }
                 }
             }
@@ -328,10 +321,10 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(toastLabel.implicitWidth + 32, parent.width - 48)
         height: 32
-        radius: 16
+        radius: 2
         
-        color: Colors.toast_bg
-        border.color: root.isToastError ? "#FF5252" : Colors.toast_border
+        color: DeskTheme.ink
+        border.color: root.isToastError ? "#FF5252" : DeskTheme.accent
         border.width: 1
         
         opacity: root.showToast ? 1 : 0
@@ -344,9 +337,9 @@ PanelWindow {
           width: Math.min(implicitWidth, parent.width - 32)
           elide: Text.ElideRight
           text: root.toastMsg
-          color: Colors.toast_text
-          font.pixelSize: 11
-          font.bold: true
+          color: DeskTheme.onPaper
+          font.pixelSize: 13
+          font.family: "Playfair Display"
         }
 
         Timer {

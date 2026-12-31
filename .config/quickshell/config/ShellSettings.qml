@@ -3,16 +3,15 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import QtQuick.Controls
-import ".."
 import "../services"
 import "../components"
 
 FloatingWindow {
   id: root
 
-  implicitWidth: 600
-  implicitHeight: 500
-  minimumSize: Qt.size(420, 360)
+  implicitWidth: 720
+  implicitHeight: 600
+  minimumSize: Qt.size(560, 420)
 
   property bool isShowing: false
   property string activeTab: "Appearance"
@@ -40,89 +39,41 @@ FloatingWindow {
     id: panel
     Keys.onEscapePressed: root.requestClose()
     anchors.fill: parent
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0.1; color: Colors.background }
-      GradientStop { position: 0.99; color: Colors.background_variant1 }
-    }
-    radius: 16
-    border.color: Colors.outline_variant
-    border.width: 2
+    color: "transparent"
+
+    PanelSurface {}
+
     opacity: root.isShowing ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     RowLayout {
-      anchors.fill: parent
+      anchors { fill: parent; margins: 7 }
       spacing: 0
 
       // SIDEBAR
       Rectangle {
-        Layout.preferredWidth: 160
+        Layout.preferredWidth: 190
         Layout.fillHeight: true
-        color: Colors.settings_sidebar_bg
-        radius: 16
-        border.width: 2 
-        border.color: Colors.outline_variant
+        color: Qt.alpha(DeskTheme.shade, 0.55)
 
-        Rectangle {
-          anchors.top: parent.top
-          anchors.bottom: parent.bottom
-          anchors.right: parent.right
-          width: 16
-          color: parent.color 
-        }
-
-        Rectangle {
-          anchors.top: parent.top
-          anchors.right: parent.right
-          height: 2
-          width: 16
-          color: Colors.outline_variant
-        }
-
-        Rectangle {
-          anchors.bottom: parent.bottom
-          anchors.right: parent.right
-          height: 2
-          width: 16
-          color: Colors.outline_variant
-        }
+        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: DeskTheme.line }
 
         ColumnLayout {
           anchors.fill: parent
           spacing: 0
 
           // Header sidebar
-          Rectangle {
+          Item {
             Layout.fillWidth: true
-            height: 48
-            color: "transparent"
-            Text {
-              anchors.left: parent.left
-              anchors.leftMargin: 16
-              anchors.verticalCenter: parent.verticalCenter
-              text: "Settings"
-              color: Colors.text_variant1
-              font.pixelSize: 13
-              font.bold: true
-            }
-          }
-
-          // Divider sidebar
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.leftMargin: 10
-            Layout.rightMargin: 10
-            height: 1
-            color: Colors.outline_variant
+            implicitHeight: 58
+            PanelTitle { x: 16; width: 160; anchors.verticalCenter: parent.verticalCenter; text: "Settings" }
           }
 
           // Tab buttons
           ColumnLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 10
-            Layout.leftMargin: 10
-            Layout.rightMargin: 10
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
             spacing: 4
 
             Repeater {
@@ -133,41 +84,36 @@ FloatingWindow {
                 { label: "About",      icon: "info" }
               ]
 
-              delegate: Rectangle {
+              delegate: Item {
+                id: tabItem
                 required property var modelData
+                readonly property bool selected: root.activeTab === modelData.label
+                readonly property color fg: selected ? DeskTheme.onPaper : DeskTheme.ink
                 Layout.fillWidth: true
-                height: 36
-                radius: 8
-                color: root.activeTab === modelData.label
-                  ? Colors.settings_tab_active_bg
-                  : tabHover.containsMouse
-                    ? Qt.alpha(Colors.settings_tab_hovered_bg, 0.5)
-                    : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                implicitHeight: 40
 
-                RowLayout {
+                Rectangle {
                   anchors.fill: parent
-                  anchors.leftMargin: 10
-                  anchors.rightMargin: 10
-                  spacing: 8
+                  visible: !tabItem.selected
+                  color: tabHover.containsMouse ? DeskTheme.raised : "transparent"
+                  Behavior on color { ColorAnimation { duration: 120 } }
+                }
+                PaperStrip { visible: tabItem.selected }
 
-                  SvgIcon {
-                    source: Icons.url(modelData.icon)
-                    size: 16
-                    color: root.activeTab === modelData.label
-                      ? Colors.settings_tab_active_text : Colors.settings_tab_inactive_text
-                    Layout.alignment: Qt.AlignVCenter
-                  }
-
-                  Text {
-                    text: modelData.label
-                    font.pixelSize: 12
-                    font.bold: root.activeTab === modelData.label
-                    color: root.activeTab === modelData.label
-                      ? Colors.settings_tab_active_text : Colors.settings_tab_inactive_text
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                  }
+                SvgIcon {
+                  id: tabIcon
+                  x: 14
+                  anchors.verticalCenter: parent.verticalCenter
+                  source: Icons.url(tabItem.modelData.icon)
+                  size: 18
+                  color: tabItem.fg
+                }
+                Text {
+                  anchors { left: tabIcon.right; leftMargin: 11; verticalCenter: parent.verticalCenter }
+                  text: tabItem.modelData.label
+                  color: tabItem.fg
+                  font.family: "Playfair Display"
+                  font.pixelSize: 15
                 }
 
                 MouseArea {
@@ -175,7 +121,7 @@ FloatingWindow {
                   anchors.fill: parent
                   hoverEnabled: true
                   cursorShape: Qt.PointingHandCursor
-                  onClicked: root.activeTab = modelData.label
+                  onClicked: root.activeTab = tabItem.modelData.label
                 }
               }
             }
@@ -192,59 +138,35 @@ FloatingWindow {
         spacing: 0
 
         // Header Content
-        Rectangle {
+        Item {
           Layout.fillWidth: true
-          height: 48
-          color: "transparent"
+          implicitHeight: 58
 
-          RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 16
+          PanelTitle { x: 20; width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter; text: root.activeTab }
 
-            Text {
-              text: root.activeTab
-              color: Colors.text_variant1
-              font.pixelSize: 13
-              font.bold: true
-              Layout.fillWidth: true
-              Layout.alignment: Qt.AlignVCenter
+          Rectangle {
+            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            width: 26; height: 26
+            color: closeHover.containsMouse ? DeskTheme.raised : "transparent"
+
+            SvgIcon {
+              anchors.centerIn: parent
+              source: Icons.url("x")
+              size: 17
+              color: DeskTheme.ink
             }
 
-            Rectangle {
-              width: 20; height: 20
-              color: closeHover.containsMouse
-                ? Colors.close_btn_hovered
-                : "transparent"
-              radius: 4
-              Layout.alignment: Qt.AlignVCenter
-
-              SvgIcon {
-                anchors.centerIn: parent
-                source: Icons.url("x")
-                size: 14
-                color: Colors.close_btn_icon
-              }
-
-              MouseArea {
-                id: closeHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.requestClose()
-              }
+            MouseArea {
+              id: closeHover
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.requestClose()
             }
           }
         }
 
-        // Divider 
-        Rectangle {
-          Layout.fillWidth: true
-          Layout.leftMargin: 20
-          Layout.rightMargin: 16
-          height: 1
-          color: Colors.divider
-        }
+
 
         // Appearance
         ColumnLayout {
@@ -262,18 +184,17 @@ FloatingWindow {
             ColumnLayout {
               spacing: 2
               Layout.fillWidth: true
-              Text { text: "Color Engine"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-              Text { text: "Wallpaper color extraction engine"; color: Colors.text_variant1; font.pixelSize: 10 }
+              Text { text: "Color Engine"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+              Text { text: "Wallpaper color extraction engine"; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
             }
 
             Item { Layout.fillWidth: true }
 
             Rectangle {
               id: engineDropdown
-              width: 100; height: 24
-              radius: 6
-              color: dropdownHover.containsMouse ? Colors.variant_inactive_bg : Colors.variant_inactive_bg
-              border.color: Colors.outline_variant
+              width: 124; height: 30
+              color: dropdownHover.containsMouse ? DeskTheme.raised : DeskTheme.card
+              border.color: DeskTheme.line
               border.width: 1
 
               RowLayout {
@@ -284,8 +205,8 @@ FloatingWindow {
 
                 Text {
                   text: StateGlobals.colorEngine
-                  color: Colors.text
-                  font.pixelSize: 10
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 13
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignVCenter
                 }
@@ -293,7 +214,7 @@ FloatingWindow {
                 SvgIcon {
                   source: Icons.url("chevron-down")
                   size: 12
-                  color: Colors.text_variant1
+                  color: DeskTheme.ink
                   rotation: enginePopup.visible ? 180 : 0
                   Behavior on rotation { NumberAnimation { duration: 150 } }
                   Layout.alignment: Qt.AlignVCenter
@@ -314,9 +235,8 @@ FloatingWindow {
                 width: parent.width
                 padding: 4
                 background: Rectangle {
-                  radius: 6
-                  color: Colors.settings_sidebar_bg
-                  border.color: Colors.outline_variant
+                  color: Qt.alpha(DeskTheme.panel, 1)
+                  border.color: DeskTheme.line
                   border.width: 1
                 }
 
@@ -326,38 +246,17 @@ FloatingWindow {
 
                   Repeater {
                     model: ["warnaza", "m3wal"]
-                    delegate: Rectangle {
+                    delegate: MiniButton {
                       required property string modelData
                       Layout.fillWidth: true
-                      height: 24
-                      radius: 4
-                      color: itemHover.containsMouse
-                        ? Colors.variant_inactive_bg
-                        : StateGlobals.colorEngine === modelData
-                          ? Colors.variant_active_bg : "transparent"
-                      Behavior on color { ColorAnimation { duration: 100 } }
-
-                      Text {
-                        anchors.centerIn: parent
-                        text: modelData
-                        font.pixelSize: 10
-                        font.bold: StateGlobals.colorEngine === modelData
-                        color: StateGlobals.colorEngine === modelData
-                          ? Colors.variant_active_text : Colors.text
-                      }
-
-                      MouseArea {
-                        id: itemHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                          StateGlobals.colorEngine = modelData
-                          applyEngineProcess.running = false
-                          applyEngineProcess.command = ["bash", Quickshell.shellDir + "/scripts/set_engine.sh", modelData]
-                          applyEngineProcess.running = true
-                          enginePopup.close()
-                        }
+                      text: modelData
+                      selected: StateGlobals.colorEngine === modelData
+                      onClicked: {
+                        StateGlobals.colorEngine = modelData
+                        applyEngineProcess.running = false
+                        applyEngineProcess.command = ["bash", Quickshell.shellDir + "/scripts/set_engine.sh", modelData]
+                        applyEngineProcess.running = true
+                        enginePopup.close()
                       }
                     }
                   }
@@ -366,7 +265,7 @@ FloatingWindow {
             }
           }
 
-          Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+          PanelLine { Layout.fillWidth: true }
 
           RowLayout {
             Layout.fillWidth: true
@@ -393,14 +292,13 @@ FloatingWindow {
 
               Text {
                 text: "Color Variant"
-                color: Colors.text
-                font.pixelSize: 12
-                font.bold: true
+                color: DeskTheme.ink
+                font.family: "Playfair Display"; font.pixelSize: 15
               }
               Text {
                 text: "Material You color scheme variant"
-                color: Colors.text_variant1
-                font.pixelSize: 10
+                color: DeskTheme.inkDim
+                font.family: "Josefin Sans"; font.pixelSize: 13
               }
             }
           }
@@ -420,32 +318,16 @@ FloatingWindow {
             Repeater {
               model: ["AUTO", "CONTENT", "VIBRANT", "EXPRESSIVE", "NEUTRAL", "TONALSPOT", "FIDELITY", "MONOCHROME"]
 
-              delegate: Rectangle {
+              delegate: MiniButton {
                 required property string modelData
                 Layout.fillWidth: true
-                height: 28
-                radius: 6
-                color: variantGrid.currentVariant === modelData
-                  ? Colors.variant_active_bg : Colors.variant_inactive_bg
-                Behavior on color { ColorAnimation { duration: 120 } }
-
-                Text {
-                  anchors.centerIn: parent
-                  text: modelData
-                  font.pixelSize: 9
-                  font.bold: variantGrid.currentVariant === modelData
-                  color: variantGrid.currentVariant === modelData
-                    ? Colors.variant_active_text : Colors.variant_inactive_text
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    variantGrid.currentVariant = modelData
-                    variantProcess.command = ["bash", Quickshell.shellDir + "/scripts/set_variant.sh", modelData]
-                    variantProcess.running = true
-                  }
+                implicitHeight: 32
+                text: modelData
+                selected: variantGrid.currentVariant === modelData
+                onClicked: {
+                  variantGrid.currentVariant = modelData
+                  variantProcess.command = ["bash", Quickshell.shellDir + "/scripts/set_variant.sh", modelData]
+                  variantProcess.running = true
                 }
               }
             }
@@ -521,13 +403,13 @@ FloatingWindow {
                 implicitWidth: 2
                 implicitHeight: 2
                 radius: 2
-                color: Colors.scrollbar_thumb
+                color: DeskTheme.accent
                 opacity: parent.pressed ? 1.0 : parent.hovered ? 0.8 : 0.5
               }
               background: Rectangle {
                 implicitWidth: 2
                 radius: 2
-                color: Colors.scrollbar_track
+                color: DeskTheme.line
                 opacity: 0.5
               }
             }
@@ -550,8 +432,8 @@ FloatingWindow {
                 ColumnLayout {
                   spacing: 2
                   Layout.fillWidth: true
-                  Text { text: "Mode"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-                  Text { text: "Color scheme mode"; color: Colors.text_variant1; font.pixelSize: 10 }
+                  Text { text: "Mode"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+                  Text { text: "Color scheme mode"; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
                 }
 
                 Item { Layout.fillWidth: true }
@@ -560,39 +442,22 @@ FloatingWindow {
                   spacing: 4
                   Repeater {
                     model: ["light", "dark", "auto"]
-                    delegate: Rectangle {
+                    delegate: MiniButton {
                       required property string modelData
-                      width: 40; height: 24
-                      radius: 6
-                      color: modeRow.currentMode === modelData
-                        ? Colors.mode_selector_active_bg : Colors.mode_selector_inactive_bg
-                      Behavior on color { ColorAnimation { duration: 120 } }
-
-                      Text {
-                        anchors.centerIn: parent
-                        text: modelData
-                        font.pixelSize: 9
-                        font.bold: modeRow.currentMode === modelData
-                        color: modeRow.currentMode === modelData
-                          ? Colors.mode_selector_active_text : Colors.mode_selector_inactive_text
-                      }
-
-                      MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                          modeRow.currentMode = modelData
-                          modeProcess.command = ["bash", "-c",
-                            "sed -i 's/^mode = .*/mode = " + modelData + "/' " + StateGlobals.configPath]
-                          modeProcess.running = true
-                        }
+                      text: modelData
+                      selected: modeRow.currentMode === modelData
+                      onClicked: {
+                        modeRow.currentMode = modelData
+                        modeProcess.command = ["bash", "-c",
+                          "sed -i 's/^mode = .*/mode = " + modelData + "/' " + StateGlobals.configPath]
+                        modeProcess.running = true
                       }
                     }
                   }
                 }
               }
 
-              Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+              PanelLine { Layout.fillWidth: true }
 
               // Brightness Threshold
               RowLayout {
@@ -601,21 +466,21 @@ FloatingWindow {
                 ColumnLayout {
                   spacing: 2
                   Layout.fillWidth: true
-                  Text { text: "Brightness Threshold"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-                  Text { text: "Threshold for light/dark detection"; color: Colors.text_variant1; font.pixelSize: 10 }
+                  Text { text: "Brightness Threshold"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+                  Text { text: "Threshold for light/dark detection"; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
                   text: brightnessSlider.value.toString()
-                  color: Colors.text
-                  font.pixelSize: 11
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 14
                   Layout.alignment: Qt.AlignVCenter
                 }
               }
 
-              Slider {
+              DeskSlider {
                 id: brightnessSlider
                 Layout.fillWidth: true
                 from: 0; to: 255; stepSize: 1
@@ -629,7 +494,7 @@ FloatingWindow {
                 }
               }
 
-              Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+              PanelLine { Layout.fillWidth: true }
 
               // Warnaza only — Bin Size
               RowLayout {
@@ -640,21 +505,21 @@ FloatingWindow {
                 ColumnLayout {
                   spacing: 2
                   Layout.fillWidth: true
-                  Text { text: "Bin Size"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-                  Text { text: "Color quantization bin size"; color: Colors.text_variant1; font.pixelSize: 10 }
+                  Text { text: "Bin Size"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+                  Text { text: "Color quantization bin size"; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
                   text: binSizeSlider.value.toString()
-                  color: Colors.text
-                  font.pixelSize: 11
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 14
                   Layout.alignment: Qt.AlignVCenter
                 }
               }
 
-              Slider {
+              DeskSlider {
                 id: binSizeSlider
                 Layout.fillWidth: true
                 visible: StateGlobals.colorEngine === "warnaza"
@@ -670,7 +535,7 @@ FloatingWindow {
                 }
               }
 
-              Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant; visible: StateGlobals.colorEngine === "warnaza" }
+              PanelLine { Layout.fillWidth: true; visible: StateGlobals.colorEngine === "warnaza" }
 
               // Warnaza only — Delta Min
               RowLayout {
@@ -681,21 +546,21 @@ FloatingWindow {
                 ColumnLayout {
                   spacing: 2
                   Layout.fillWidth: true
-                  Text { text: "Delta Min"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-                  Text { text: "Minimum color distance"; color: Colors.text_variant1; font.pixelSize: 10 }
+                  Text { text: "Delta Min"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+                  Text { text: "Minimum color distance"; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
                   text: deltaMinSlider.value.toFixed(1)
-                  color: Colors.text
-                  font.pixelSize: 11
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 14
                   Layout.alignment: Qt.AlignVCenter
                 }
               }
 
-              Slider {
+              DeskSlider {
                 id: deltaMinSlider
                 Layout.fillWidth: true
                 visible: StateGlobals.colorEngine === "warnaza"
@@ -711,10 +576,7 @@ FloatingWindow {
                 }
               }
 
-              Rectangle {
-                Layout.fillWidth: true; height: 1; color: Colors.outline_variant
-                visible: StateGlobals.colorEngine === "warnaza"
-              }
+              PanelLine { Layout.fillWidth: true; visible: StateGlobals.colorEngine === "warnaza" }
 
               Item { height: 4 }
             }
@@ -882,27 +744,17 @@ FloatingWindow {
             ColumnLayout {
               spacing: 2
               Layout.fillWidth: true
-              Text { text: "Ricing Catalog"; color: Colors.text; font.pixelSize: 12; font.bold: true }
-              Text { text: themesTab.fetchStatusText; color: Colors.text_variant1; font.pixelSize: 10 }
+              Text { text: "Ricing Catalog"; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
+              Text { text: themesTab.fetchStatusText; color: DeskTheme.inkDim; font.family: "Josefin Sans"; font.pixelSize: 13 }
             }
             Item { Layout.fillWidth: true }
-            Rectangle {
-              width: 70; height: 24; radius: 6
-              color: refreshHover.containsMouse ? Colors.variant_inactive_bg : "transparent"
-              border.color: Colors.outline_variant
-              border.width: 1
-              Text { anchors.centerIn: parent; text: "Refresh"; font.pixelSize: 10; color: Colors.text }
-              MouseArea {
-                id: refreshHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: themesTab.refreshCatalog()
-              }
+            MiniButton {
+              text: "Refresh"
+              onClicked: themesTab.refreshCatalog()
             }
           }
 
-          Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+          PanelLine { Layout.fillWidth: true }
 
           ScrollView {
             Layout.fillWidth: true
@@ -926,10 +778,9 @@ FloatingWindow {
                   required property int index
 
                   Layout.fillWidth: true
-                  Layout.preferredHeight: 84
-                  radius: 10
-                  color: themesTab.currentThemeName === name ? Colors.settings_tab_active_bg : Colors.settings_sidebar_bg
-                  border.color: Colors.outline_variant
+                  Layout.preferredHeight: 96
+                  color: themesTab.currentThemeName === name ? DeskTheme.raised : DeskTheme.card
+                  border.color: themesTab.currentThemeName === name ? DeskTheme.accent : DeskTheme.line
                   border.width: 1
 
                   RowLayout {
@@ -938,9 +789,8 @@ FloatingWindow {
                     spacing: 10
 
                     Rectangle {
-                      width: 64; height: 64
-                      radius: 8
-                      color: Colors.variant_inactive_bg
+                      width: 76; height: 76
+                      color: DeskTheme.card
                       clip: true
                       Image {
                         anchors.fill: parent
@@ -956,18 +806,18 @@ FloatingWindow {
 
                       RowLayout {
                         spacing: 6
-                        Text { text: themeCard.display_name; color: Colors.text; font.pixelSize: 12; font.bold: true }
+                        Text { text: themeCard.display_name; color: DeskTheme.ink; font.family: "Playfair Display"; font.pixelSize: 15 }
                         Text {
                           visible: themesTab.currentThemeName === themeCard.name
                           text: "• Active"
-                          color: Colors.settings_tab_active_text
-                          font.pixelSize: 9
+                          color: DeskTheme.accent
+                          font.family: "Josefin Sans"; font.pixelSize: 12
                         }
                       }
                       Text {
                         text: themeCard.description
-                        color: Colors.text_variant1
-                        font.pixelSize: 10
+                        color: DeskTheme.inkDim
+                        font.family: "Josefin Sans"; font.pixelSize: 13
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         maximumLineCount: 2
@@ -980,8 +830,8 @@ FloatingWindow {
                           : themeCard.status === "installing" ? "Menginstall…"
                           : themeCard.status === "checking" ? "Mengecek…"
                           : "Gagal, coba refresh"
-                        color: themeCard.status === "update_available" ? Colors.mode_selector_active_text : Colors.text_variant1
-                        font.pixelSize: 9
+                        color: themeCard.status === "update_available" ? DeskTheme.accent : DeskTheme.ink
+                        font.family: "Josefin Sans"; font.pixelSize: 12
                       }
                     }
 
@@ -989,48 +839,19 @@ FloatingWindow {
                       spacing: 4
                       Layout.alignment: Qt.AlignVCenter
 
-                      Rectangle {
-                        width: 90; height: 24
-                        radius: 6
+                      MiniButton {
+                        implicitWidth: 90
                         visible: themeCard.status === "not_installed" || themeCard.status === "update_available" || themeCard.status === "error"
-                        color: installHover.containsMouse ? Colors.variant_active_bg : Colors.variant_inactive_bg
-                        Behavior on color { ColorAnimation { duration: 100 } }
-                        Text {
-                          anchors.centerIn: parent
-                          text: themeCard.status === "update_available" ? "Update" : "Install"
-                          font.pixelSize: 10
-                          color: Colors.text
-                        }
-                        MouseArea {
-                          id: installHover
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: themesTab.installTheme(themeCard.index)
-                        }
+                        text: themeCard.status === "update_available" ? "Update" : "Install"
+                        onClicked: themesTab.installTheme(themeCard.index)
                       }
 
-                      Rectangle {
-                        width: 90; height: 24
-                        radius: 6
+                      MiniButton {
+                        implicitWidth: 90
                         visible: themeCard.status === "installed" || themeCard.status === "update_available"
-                        color: themesTab.currentThemeName === themeCard.name
-                          ? Colors.variant_active_bg
-                          : (switchHover.containsMouse ? Colors.variant_active_bg : Colors.variant_inactive_bg)
-                        Behavior on color { ColorAnimation { duration: 100 } }
-                        Text {
-                          anchors.centerIn: parent
-                          text: themesTab.currentThemeName === themeCard.name ? "Aktif" : "Switch"
-                          font.pixelSize: 10
-                          color: Colors.text
-                        }
-                        MouseArea {
-                          id: switchHover
-                          anchors.fill: parent
-                          hoverEnabled: themesTab.currentThemeName !== themeCard.name
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: if (themesTab.currentThemeName !== themeCard.name) themesTab.switchTheme(themeCard.name)
-                        }
+                        selected: themesTab.currentThemeName === themeCard.name
+                        text: selected ? "Aktif" : "Switch"
+                        onClicked: if (!selected) themesTab.switchTheme(themeCard.name)
                       }
                     }
                   }
@@ -1057,21 +878,20 @@ FloatingWindow {
 
             Text {
               text: "Bagja Shell"
-              color: Colors.text
-              font.pixelSize: 16
-              font.bold: true
+              color: DeskTheme.ink
+              font.family: "Playfair Display"; font.pixelSize: 26
               Layout.alignment: Qt.AlignHCenter
             }
 
             Text {
               text: "One shell, every workflow"
-              color: Colors.text_variant1
-              font.pixelSize: 11
+              color: DeskTheme.ink
+              font.family: "Josefin Sans"; font.pixelSize: 14
               Layout.alignment: Qt.AlignHCenter
             }
           }
 
-          Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+          PanelLine { Layout.fillWidth: true }
 
           ColumnLayout {
             Layout.fillWidth: true
@@ -1079,32 +899,31 @@ FloatingWindow {
 
             Text {
               text: "Description"
-              color: Colors.text_variant1
-              font.pixelSize: 11
-              font.bold: true
+              color: DeskTheme.ink
+              font.family: "Playfair Display"; font.pixelSize: 15
               Layout.fillWidth: true
             }
 
             Text {
               text: `In Sundanese, "bagja" means happy. The idea is simple: your desktop should make you happy, and it should feel like yours.`
-              color: Colors.text_variant1
-              font.pixelSize: 11
+              color: DeskTheme.ink
+              font.family: "Josefin Sans"; font.pixelSize: 14
               Layout.fillWidth: true
               wrapMode: Text.WordWrap
             }
 
             Text {
               text: `Bagja is one shell that hosts many complete desktop ricings. Each ricing has its own look, layout and compositor setup, and you can switch between them, or download new ones, from the Themes tab.`
-              color: Colors.text_variant1
-              font.pixelSize: 11
+              color: DeskTheme.ink
+              font.family: "Josefin Sans"; font.pixelSize: 14
               Layout.fillWidth: true
               wrapMode: Text.WordWrap
             }
 
             Text {
               text: `It is built around one belief: the best workflow is the one that fits you today. Some days that is fast keyboard navigation, other days a fully clickable interface, and energy and memory change from day to day. Bagja supports both.`
-              color: Colors.text_variant1
-              font.pixelSize: 11
+              color: DeskTheme.ink
+              font.family: "Josefin Sans"; font.pixelSize: 14
               Layout.fillWidth: true
               wrapMode: Text.WordWrap
             }
@@ -1125,15 +944,15 @@ FloatingWindow {
 
                 Text {
                   text: "•"
-                  color: Colors.text_variant1
-                  font.pixelSize: 11
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 14
                   Layout.alignment: Qt.AlignTop
                 }
 
                 Text {
                   text: modelData
-                  color: Colors.text_variant1
-                  font.pixelSize: 11
+                  color: DeskTheme.ink
+                  font.family: "Josefin Sans"; font.pixelSize: 14
                   Layout.fillWidth: true
                   wrapMode: Text.WordWrap
                 }
@@ -1141,24 +960,24 @@ FloatingWindow {
             }
           }
 
-          Rectangle { Layout.fillWidth: true; height: 1; color: Colors.outline_variant }
+          PanelLine { Layout.fillWidth: true }
 
           RowLayout {
             Layout.fillWidth: true
-            Text { text: "Version"; color: Colors.text_variant1; font.pixelSize: 11; Layout.fillWidth: true }
-            Text { text: "1.0.0"; color: Colors.text; font.pixelSize: 11 }
+            Text { text: "Version"; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14; Layout.fillWidth: true }
+            Text { text: "1.0.0"; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14 }
           }
 
           RowLayout {
             Layout.fillWidth: true
-            Text { text: "Compositor"; color: Colors.text_variant1; font.pixelSize: 11; Layout.fillWidth: true }
-            Text { text: Compositor.name; color: Colors.text; font.pixelSize: 11 }
+            Text { text: "Compositor"; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14; Layout.fillWidth: true }
+            Text { text: Compositor.name; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14 }
           }
 
           RowLayout {
             Layout.fillWidth: true
-            Text { text: "Built with"; color: Colors.text_variant1; font.pixelSize: 11; Layout.fillWidth: true }
-            Text { text: "Quickshell + QML"; color: Colors.text; font.pixelSize: 11 }
+            Text { text: "Built with"; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14; Layout.fillWidth: true }
+            Text { text: "Quickshell + QML"; color: DeskTheme.ink; font.family: "Josefin Sans"; font.pixelSize: 14 }
           }
 
           Item { Layout.fillHeight: true }

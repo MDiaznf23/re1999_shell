@@ -7,7 +7,6 @@ import Qt5Compat.GraphicalEffects
 import "../panels"
 import "../services"
 import "../components"
-import ".."
 
 PanelWindow {
   id: leftBar
@@ -51,7 +50,7 @@ PanelWindow {
 
       BarButton {
         visible: !leftBar.shellHidden
-        iconSource: "../assets/power.svg"
+        iconSource: "../assets/nav-power.svg"
         label: "Power"
         active: false
         onClicked: {
@@ -67,7 +66,7 @@ PanelWindow {
 
       BarButton {
         visible: !leftBar.shellHidden
-        iconSource: "../assets/folder.svg"
+        iconSource: "../assets/nav-folder.svg"
         label: "Files"
         active: false
         onClicked: fileManagerProcess.running = true
@@ -75,7 +74,7 @@ PanelWindow {
 
       BarButton {
         visible: !leftBar.shellHidden
-        iconSource: "../assets/music.svg"
+        iconSource: "../assets/nav-music.svg"
         label: "Media"
         active: leftBar.activePopup === "media"
         onClicked: leftBar.togglePopup("media")
@@ -83,7 +82,7 @@ PanelWindow {
 
       BarButton {
         visible: !leftBar.shellHidden
-        iconSource: "../assets/menu.svg"
+        iconSource: "../assets/nav-menu.svg"
         label: "Menu"
         active: false
         onClicked: {
@@ -103,10 +102,10 @@ PanelWindow {
         SvgIcon {
           anchors.centerIn: parent
           source: leftBar.shellHidden
-                  ? "../assets/eye-on-svgrepo-com.svg"
-                  : "../assets/eye-off-svgrepo-com.svg"
+                  ? "../assets/nav-eye-on.svg"
+                  : "../assets/nav-eye-off.svg"
           size: 48
-          color: leftBar.shellHidden ? "#C9A84C" : Colors.text_variant1
+          color: leftBar.shellHidden ? DeskTheme.accent : DeskTheme.ink
           Behavior on color { ColorAnimation { duration: 120 } }
         }
 
@@ -134,7 +133,7 @@ PanelWindow {
 
     anchor {
       window: leftBar
-      edges: Edges.Top | Edges.Bottom | Edges.Right
+      edges: Edges.Top | Edges.Left
       rect: Qt.rect(barWidth, 0, screenW - barWidth, screenH)
     }
 
@@ -147,10 +146,10 @@ PanelWindow {
     Item {
       id: mediaBox
       readonly property real anchorRegionHeight: 980
-      x: 4
+      x: 12
       y: (anchorRegionHeight - height) / 2
-      width: mediaContent.implicitWidth + 30
-      height: mediaContent.implicitHeight + 30 + 12
+      width: mediaContent.implicitWidth + 44
+      height: mediaContent.implicitHeight + 44
 
       opacity: mediaPopup.visible ? 1 : 0
       Behavior on opacity {
@@ -164,18 +163,10 @@ PanelWindow {
         }
       }
 
-      Rectangle {
+      Item {
         anchors.fill: parent
-        gradient: Gradient {
-          orientation: Gradient.Vertical
-          GradientStop { position: 0.0; color: Colors.topbar_gradient1 }
-          GradientStop { position: 0.5; color: Colors.topbar_gradient2 }
-          GradientStop { position: 1.0; color: Colors.topbar_gradient3 }
-        }
-        radius: 12
-        border.color: Colors.outline_variant
-        border.width: 1.5
-        clip: true
+
+        PanelSurface {}
 
         MouseArea {
           anchors.fill: parent

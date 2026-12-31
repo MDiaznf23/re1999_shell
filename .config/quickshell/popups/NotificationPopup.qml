@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: notifWindow
@@ -29,7 +29,7 @@ PanelWindow {
   visible: (notificationServer.notifications.length > 0 || isHiding) && !dndActive
   
   implicitWidth: 400
-  implicitHeight: Math.max(110, contentColumn.implicitHeight + 25)
+  implicitHeight: Math.max(122, contentColumn.implicitHeight + 46)
   
   color: "transparent"
   
@@ -116,30 +116,12 @@ PanelWindow {
   Rectangle {
     id: mainRect
     x: (notifWindow.width - width) / 2
-    y: shouldAnimate ? 0 : -mainRect.height
-    width: 300
-    height: contentColumn.implicitHeight + 25
-    border.width: 2
-    border.color: Colors.outline_variant
+    y: shouldAnimate ? 12 : -mainRect.height
+    width: 340
+    height: contentColumn.implicitHeight + 32
+    color: "transparent"
 
-    Rectangle {
-      id: topPatch
-      height: 10
-      width: mainRect.width
-      gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0.18; color: Colors.topbar_gradient5 }
-        GradientStop { position: 0.99; color: Colors.topbar_gradient6 }
-      }
-      opacity: mainRect.opacity
-    }
-
-    gradient: Gradient {
-      orientation: Gradient.Horizontal 
-      GradientStop { position: 0.18; color: Colors.topbar_gradient5 }
-      GradientStop { position: 0.99; color: Colors.topbar_gradient6 }
-    }
-    radius: 12
+    PanelSurface {}
     
     opacity: shouldAnimate ? 1 : 0
     
@@ -162,9 +144,9 @@ PanelWindow {
         left: parent.left
         right: parent.right
         top: parent.top
-        leftMargin: 12
-        rightMargin: 12
-        topMargin: 12
+        leftMargin: 16
+        rightMargin: 16
+        topMargin: 16
       }
 
       spacing: 10
@@ -188,82 +170,6 @@ PanelWindow {
             notification.dismiss()
           }
         }
-      }
-    }
-
-    Canvas {
-      id: righttopLauncher
-      width: 14; height: 14
-      anchors { top: parent.top; right: parent.right }
-      anchors.rightMargin: -12 
-      transform: Scale { origin.x: 7; origin.y: 7 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.bottombar_gradient3
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14); ctx.lineTo(0, 0)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: righttopLauncher1
-      width: 14; height: 14
-      anchors { top: parent.top; right: parent.right }
-      anchors.rightMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.outline_variant
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14)
-        ctx.arc(14, 14, 14, Math.PI, Math.PI / 2, false)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: lefttopLauncher
-      width: 14; height: 14
-      anchors { top: parent.top; left: parent.left }
-      anchors.leftMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; xScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.bottombar_gradient3
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14); ctx.lineTo(0, 0)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: lefttopLauncher1
-      width: 14; height: 14
-      anchors { top: parent.top; left: parent.left }
-      anchors.leftMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; xScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.outline_variant
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14)
-        ctx.arc(14, 14, 14, Math.PI, Math.PI / 2, false)
-        ctx.closePath(); ctx.fill()
       }
     }
   }

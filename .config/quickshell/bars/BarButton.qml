@@ -2,7 +2,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
-import "../components"   
+import "../components"
+import "../services"
 import ".."
 
 Item {
@@ -16,15 +17,15 @@ Item {
   property bool active: false
   signal clicked()
 
-  readonly property color accent: "#C9A84C"
-  readonly property color fg: root.active ? accent : Colors.text_variant1
+  readonly property color accent: DeskTheme.accent
+  readonly property color fg: root.active ? accent : DeskTheme.ink
 
   Rectangle {
     anchors.fill: parent
     radius: 10
     color: root.active
            ? Qt.alpha(root.accent, 0.15)
-           : (hov.containsMouse ? Qt.alpha(Colors.text_variant1, 0.08) : "transparent")
+           : (hov.containsMouse ? Qt.alpha(DeskTheme.ink, 0.08) : "transparent")
     border.color: root.active ? root.accent : "transparent"
     border.width: 1
 
@@ -32,12 +33,12 @@ Item {
 
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: 4
+      spacing: 2
 
       SvgIcon {
         Layout.alignment: Qt.AlignHCenter
         source: root.iconSource
-        size: 48
+        size: 52
         color: root.fg
         opacity: root.active ? 1.0 : 0.9
 
@@ -48,9 +49,9 @@ Item {
       Text {
         Layout.alignment: Qt.AlignHCenter
         text: root.label
-        font.pixelSize: 17
+        font.pixelSize: 18
+        font.weight: Font.DemiBold
         font.family: "Playfair Display"
-        font.letterSpacing: 0.8
         color: root.fg
         opacity: root.active ? 1.0 : 0.9
 

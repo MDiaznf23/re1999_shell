@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import "../services"
-import ".."
 
 Item {
   id: root
@@ -13,14 +12,14 @@ Item {
 
   property bool showDropdown: false
 
-  // --- REVERSE:1999 PALETTE ---
-  property color r99_ink: "#1c1712"
-  property color r99_paper: "#e9ddc6"
-  property color r99_paper_dim: "#bfae8c"
-  property color r99_accent: "#c97b4a"
-  property color r99_accent_dim: "#8a5636"
-  property color r99_gold: "#d9b26a"
-  property color r99_gold_dim: "#a3895c"
+  // Palet ikut wallpaper lewat DeskTheme
+  readonly property color r99_ink: Qt.alpha(DeskTheme.shade, 1)
+  readonly property color r99_paper: DeskTheme.ink
+  readonly property color r99_paper_dim: DeskTheme.inkDim
+  readonly property color r99_accent: DeskTheme.accent
+  readonly property color r99_accent_dim: DeskTheme.line
+  readonly property color r99_gold: DeskTheme.accent
+  readonly property color r99_gold_dim: DeskTheme.inkDim
 
   function formatTime(us) {
     var s = Math.floor((us || 0) / 1000000)
@@ -30,35 +29,33 @@ Item {
 
   Row {
     id: mediaRow
-    spacing: 12
+    spacing: 18
 
     // --- COVER ART, vignette ---
     Item {
       id: coverFrame
-      width: 130
-      height: 130
+      width: 156
+      height: 156
       anchors.verticalCenter: parent.verticalCenter
 
       Rectangle {
         anchors.fill: parent
-        radius: 10
         color: "transparent"
-        border.width: 2
-        border.color: root.r99_gold_dim
+        border.width: 1
+        border.color: DeskTheme.line
       }
 
       Rectangle {
         anchors.fill: parent
         anchors.margins: 2
-        radius: 8
         color: root.r99_ink
         z: 0
       }
 
       ClippingWrapperRectangle {
         anchors.fill: parent
+        color: "transparent"
         anchors.margins: 2
-        radius: 8
         z: 1
 
         Item {
@@ -71,16 +68,14 @@ Item {
             visible: MediaState.mediaData.cover !== undefined && MediaState.mediaData.cover !== ""
             fillMode: Image.PreserveAspectCrop
             smooth: true
-            opacity: 0
+            opacity: visible && status === Image.Ready ? 1 : 0
             Behavior on opacity {
               NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
             }
-            onVisibleChanged: opacity = visible ? 1 : 0
           }
 
           Rectangle {
             anchors.fill: parent
-            radius: 8
             gradient: Gradient {
               orientation: Gradient.Vertical
               GradientStop { position: 0.0; color: "#33000000" }
@@ -108,12 +103,12 @@ Item {
     Column {
       spacing: 6
       anchors.verticalCenter: parent.verticalCenter
-      width: 220
+      width: 270
 
       // player selector
       Item {
         width: parent.width
-        height: 16
+        height: 20
 
         MouseArea {
           id: dropdownToggle
@@ -128,7 +123,7 @@ Item {
               color: root.r99_paper_dim
               font.family: "Josefin Sans"
               font.letterSpacing: 0.5
-              font.pixelSize: 10
+              font.pixelSize: 13
               anchors.verticalCenter: parent.verticalCenter
             }
             Text {
@@ -150,10 +145,12 @@ Item {
         Canvas {
           anchors.fill: parent
           antialiasing: true
+          property color line: DeskTheme.line
+          onLineChanged: requestPaint()
           onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.r99_gold_dim
+            ctx.strokeStyle = line
             ctx.lineWidth = 1
             var notch = 10
             ctx.beginPath()
@@ -181,7 +178,7 @@ Item {
             color: root.r99_paper
             font.family: "Playfair Display"
             font.weight: Font.DemiBold
-            font.pixelSize: 14
+            font.pixelSize: 18
             width: parent.width
             elide: Text.ElideRight
           }
@@ -203,11 +200,12 @@ Item {
             spacing: 8
 
             Text {
+              width: Math.min(implicitWidth, parent.width - 70)
               text: MediaState.mediaData.artist || "Unknown Artist"
               color: root.r99_paper_dim
               font.family: "Josefin Sans"
               font.letterSpacing: 0.4
-              font.pixelSize: 10
+              font.pixelSize: 13
               elide: Text.ElideRight
             }
 
@@ -217,7 +215,7 @@ Item {
                 ? root.r99_accent
                 : root.r99_paper_dim
               font.family: "Josefin Sans"
-              font.pixelSize: 9
+              font.pixelSize: 12
               font.capitalization: Font.AllUppercase
               font.letterSpacing: 1
             }
@@ -234,13 +232,13 @@ Item {
           text: root.formatTime(MediaState.mediaData.position)
           color: root.r99_gold_dim
           font.family: "Josefin Sans"
-          font.pixelSize: 9
+          font.pixelSize: 12
           anchors.verticalCenter: parent.verticalCenter
         }
 
         Item {
           id: progressWrapper
-          width: parent.width - 80
+          width: parent.width - 92
           height: 16
           anchors.verticalCenter: parent.verticalCenter
 
@@ -260,6 +258,8 @@ Item {
             anchors.fill: parent
             antialiasing: true
 
+            property color tone: DeskTheme.accent
+            onToneChanged: requestPaint()
             property int marginLeft: 4
             property real currentW: Math.max(marginLeft, width * progress)
             property real phase: 0
@@ -294,14 +294,11 @@ Item {
               var amplitude = isPlaying ? 3 : 0;
               var frequency = 0.2;
 
-              var grad = ctx.createLinearGradient(0, 0, w, 0);
-              grad.addColorStop(0, root.r99_gold);
-              grad.addColorStop(1, root.r99_accent);
 
               ctx.beginPath();
               ctx.lineWidth = 2.5;
               ctx.lineCap = "round";
-              ctx.strokeStyle = grad;
+              ctx.strokeStyle = tone;
               ctx.moveTo(0, h);
 
               for (var x = 0; x <= w; x++) {
@@ -316,9 +313,10 @@ Item {
           }
 
           Rectangle {
-            width: 10
-            height: 10
-            radius: 5
+            width: 11
+            height: 11
+            rotation: 45
+            antialiasing: true
             x: waveCanvas.currentW - (width / 2)
             anchors.verticalCenter: parent.verticalCenter
             color: root.r99_paper
@@ -331,7 +329,7 @@ Item {
           text: root.formatTime(MediaState.mediaData.length)
           color: root.r99_gold_dim
           font.family: "Josefin Sans"
-          font.pixelSize: 9
+          font.pixelSize: 12
           anchors.verticalCenter: parent.verticalCenter
         }
       }
@@ -339,7 +337,7 @@ Item {
       // control
       Row {
         spacing: 18
-        height: 32
+        height: 42
 
         Item {
           width: 28; height: 28
@@ -351,14 +349,14 @@ Item {
             Text {
               anchors.centerIn: parent
               text: "󰒮"
-              color: root.r99_paper_dim
+              color: root.r99_paper
               font.pixelSize: 18
             }
           }
         }
 
         Item {
-          width: 32; height: 32
+          width: 40; height: 40
           anchors.verticalCenter: parent.verticalCenter
           MouseArea {
             anchors.fill: parent
@@ -367,16 +365,18 @@ Item {
 
             Rectangle {
               anchors.fill: parent
-              radius: width / 2
-              color: "transparent"
-              border.width: 1.5
-              border.color: root.r99_gold
+              rotation: 45
+              scale: 0.8
+              antialiasing: true
+              color: DeskTheme.ink
+              border.width: 2
+              border.color: DeskTheme.accent
             }
 
             Text {
               anchors.centerIn: parent
               text: MediaState.mediaData.status === "Playing" ? "󰏤" : "󰐊"
-              color: root.r99_accent
+              color: DeskTheme.onPaper
               font.pixelSize: 18
             }
           }
@@ -392,7 +392,7 @@ Item {
             Text {
               anchors.centerIn: parent
               text: "󰒭"
-              color: root.r99_paper_dim
+              color: root.r99_paper
               font.pixelSize: 18
             }
           }
@@ -407,14 +407,13 @@ Item {
     width: 150
     height: MediaState.playerList.length * 26
     color: root.r99_ink
-    radius: 6
     z: 9999
     border.color: root.r99_gold_dim
     border.width: 1
     anchors.top: mediaRow.top
     anchors.left: mediaRow.left
-    anchors.leftMargin: 102
-    anchors.topMargin: 18
+    anchors.leftMargin: 174
+    anchors.topMargin: 24
 
     Column {
       anchors.fill: parent
@@ -436,8 +435,7 @@ Item {
 
           Rectangle {
             anchors.fill: parent
-            color: parent.containsMouse ? "#33c97b4a" : "transparent"
-            radius: 4
+            color: parent.containsMouse ? DeskTheme.raised : "transparent"
           }
 
           Row {
@@ -449,7 +447,7 @@ Item {
                 ? root.r99_accent
                 : root.r99_paper_dim
               font.family: "Josefin Sans"
-              font.pixelSize: 11
+              font.pixelSize: 13
               anchors.verticalCenter: parent.verticalCenter
             }
             Text {

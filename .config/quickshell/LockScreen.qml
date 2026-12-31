@@ -38,7 +38,7 @@ Rectangle {
 
   MediaPlayer {
     id: player
-    source: "file:///home/diaz/.config/quickshell/bg.mp4"
+    source: "file://" + Quickshell.shellDir + "/bg.mp4"
     videoOutput: bgVideo
     loops: MediaPlayer.Infinite
     Component.onCompleted: play()  

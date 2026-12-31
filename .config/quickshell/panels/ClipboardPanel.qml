@@ -3,14 +3,14 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: root
 
-  implicitWidth: 280
-  implicitHeight: 360
+  implicitWidth: 348
+  implicitHeight: 420
 
   property bool isShowing: false
   property var clipItems: []
@@ -128,7 +128,7 @@ PanelWindow {
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.topMargin: 70
-    anchors.rightMargin: 10
+    anchors.rightMargin: 12
     color: "transparent"
 
     opacity: root.isShowing ? 1 : 0
@@ -147,14 +147,9 @@ PanelWindow {
       anchors.fill: parent
       anchors.leftMargin: 12
       anchors.bottomMargin: 12
-      gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0.1; color: Colors.topbar_gradient5 }
-        GradientStop { position: 0.99; color: Colors.topbar_gradient6 }
-      }
-      radius: 12
-      border.color: Colors.outline_variant
-      border.width: 2
+      color: "transparent"
+
+      PanelSurface {}
 
       MouseArea {             
         anchors.fill: parent
@@ -163,38 +158,30 @@ PanelWindow {
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 19
         spacing: 10
 
         // Header
         RowLayout {
           Layout.fillWidth: true
 
-          Row {
-            spacing: 6
+          PanelTitle {
+            text: "Clipboard"
             Layout.fillWidth: true
-
-            Text {
-              text: "Clipboard"
-              color: Colors.text_variant1
-              font.pixelSize: 14
-              font.bold: true
-              anchors.verticalCenter: parent.verticalCenter
-            }
           }
 
           // Clear all
           Rectangle {
             width: 20; height: 20
             color: clearArea.containsMouse
-              ? Colors.action_btn_hovered
+              ? DeskTheme.raised
               : "transparent"
-            radius: 4
+            radius: 2
 
             Text {
               anchors.centerIn: parent
               text: "󰃢"
-              color: Colors.text
+              color: DeskTheme.ink
               font.pixelSize: 13
               font.family: "JetBrainsMono Nerd Font"
             }
@@ -211,14 +198,14 @@ PanelWindow {
           Rectangle {
             width: 20; height: 20
             color: closeArea.containsMouse
-              ? Colors.close_btn_hovered
+              ? DeskTheme.raised
               : "transparent"
-            radius: 4
+            radius: 2
 
             Text {
               anchors.centerIn: parent
               text: "✕"
-              color: Colors.close_btn_icon
+              color: DeskTheme.ink
               font.pixelSize: 12
             }
 
@@ -232,11 +219,7 @@ PanelWindow {
         }
 
         // Divider
-        Rectangle {
-          Layout.fillWidth: true
-          height: 1
-          color: Colors.divider
-        }
+        PanelLine { Layout.fillWidth: true }
 
         // List
         ListView {
@@ -265,8 +248,9 @@ PanelWindow {
           Text {
             anchors.centerIn: parent
             text: listProcess.running ? "Loading..." : "Clipboard kosong"
-            color: Colors.text
-            font.pixelSize: 12
+            color: DeskTheme.ink
+            font.pixelSize: 13
+            font.family: "Playfair Display"
             visible: clipList.count === 0
           }
 
@@ -277,8 +261,8 @@ PanelWindow {
 
             width: clipList.width
             height: 44
-            color: (itemArea.containsMouse || clipList.currentIndex === clipItem.index) ? Colors.clipboard_item_hovered : Colors.clipboard_item_bg
-            radius: 6
+            color: (itemArea.containsMouse || clipList.currentIndex === clipItem.index) ? DeskTheme.raised : DeskTheme.card
+            radius: 2
 
             Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -308,8 +292,9 @@ PanelWindow {
 
               Text {
                 text: clipItem.modelData.preview
-                color: Colors.clipboard_item_text
-                font.pixelSize: 11
+                color: DeskTheme.ink
+                font.pixelSize: 13
+                font.family: "Playfair Display"
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
@@ -317,16 +302,16 @@ PanelWindow {
               // Copy icon
               Rectangle {
                 width: 26; height: 20
-                radius: 10
+                radius: 2
                 property bool isHovered: itemArea.containsMouse &&
                   itemArea.mouseX <= (clipItem.width - 36)
-                color: isHovered ? Colors.clipboard_copy_hovered : "transparent"
+                color: isHovered ? DeskTheme.accent : "transparent"
                 Behavior on color { ColorAnimation { duration: 100 } }
 
                 Text {
                   anchors.centerIn: parent
                   text: "󰆏"
-                  color: parent.isHovered ? Colors.clipboard_copy_icon : Colors.clipboard_copy_icon_normal
+                  color: parent.isHovered ? DeskTheme.onPaper : DeskTheme.ink
                   font.pixelSize: 12
                   font.family: "JetBrainsMono Nerd Font"
                 }
@@ -336,16 +321,16 @@ PanelWindow {
               Rectangle {
                 id: deleteRect
                 width: 20; height: 20
-                radius: 10
+                radius: 2
                 property bool isHovered: itemArea.containsMouse &&
                   itemArea.mouseX > (clipItem.width - 36)
-                color: isHovered ? Colors.clipboard_delete_hovered : "transparent"
+                color: isHovered ? DeskTheme.danger : "transparent"
                 Behavior on color { ColorAnimation { duration: 100 } }
 
                 Text {
                   anchors.centerIn: parent
                   text: "󰅖"
-                  color: deleteRect.isHovered ? Colors.error_on : Colors.clipboard_delete_icon_normal
+                  color: deleteRect.isHovered ? DeskTheme.onPaper : DeskTheme.ink
                   font.pixelSize: 11
                   font.family: "JetBrainsMono Nerd Font"
                 }

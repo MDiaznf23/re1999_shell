@@ -1,10 +1,9 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import "../components"
 import "../services"
-import ".."
 
 PanelWindow {
   id: launcherWindow
@@ -207,74 +206,25 @@ PanelWindow {
   }
 
   // ══════════════════════════════════════════════════════
-  //  MAIN BACKGROUND
+  //  TAMPILAN
   // ══════════════════════════════════════════════════════
-  Rectangle {
+  function openMode(i) {
+    modeSelectIndex = i
+    currentMode = i === 0 ? "apps" : "sessions"
+    if (currentMode === "apps") searchInput.forceActiveFocus()
+    else                        sessionFocus.forceActiveFocus()
+  }
+
+  Item {
     id: launcherBackground
-    anchors {
-      bottom: parent.bottom
-      left:   parent.left
-      leftMargin:   15
-      bottomMargin: 15
-    }
-    width:  430
+    anchors { bottom: parent.bottom; bottomMargin: 28; horizontalCenter: parent.horizontalCenter }
+    width: 450
     height: {
-      if (currentMode === "select")   return 130
-      if (currentMode === "sessions") return Math.max(100, Math.min(400, 50 + (Math.min(sessionsList.length, 4) * 56)))
-      return Math.max(100, Math.min(400, 97 + (Math.min(filteredApps.length, 4) * 50)))
+      if (currentMode === "select")   return 178
+      if (currentMode === "sessions") return 78 + Math.max(1, Math.min(sessionsList.length, 5)) * 62
+      return 130 + Math.max(1, Math.min(filteredApps.length, 6)) * 53
     }
-    radius: 14
-
-    property real screenHeight: Quickshell.screens[0].height
-    property real topBarHeight: 30
-    property real bottomMargin: 15
-    property real effectiveBottom: screenHeight - bottomMargin
-    property real wEnd:   (effectiveBottom - topBarHeight) / (screenHeight - topBarHeight)
-    property real wStart: wEnd - (height / (screenHeight - topBarHeight))
-
-    function leftbarColorAt(p) {
-      var stops = [
-        {pos: 0.0,  color: Colors.leftbar_gradient1},
-        {pos: 0.2,  color: Colors.leftbar_gradient2},
-        {pos: 0.3,  color: Colors.leftbar_gradient3},
-        {pos: 0.4,  color: Colors.leftbar_gradient4},
-        {pos: 0.46, color: Colors.leftbar_gradient5},
-        {pos: 0.6,  color: Colors.leftbar_gradient6},
-        {pos: 0.7,  color: Colors.leftbar_gradient7},
-        {pos: 0.8,  color: Colors.leftbar_gradient8},
-        {pos: 0.9,  color: Colors.leftbar_gradient9},
-        {pos: 1.0,  color: Colors.leftbar_gradient10},
-      ]
-      if (p <= 0) return stops[0].color
-      if (p >= 1) return stops[stops.length-1].color
-      for (var i = 0; i < stops.length - 1; i++) {
-        if (p >= stops[i].pos && p <= stops[i+1].pos) {
-          var t = (p - stops[i].pos) / (stops[i+1].pos - stops[i].pos)
-          return Qt.rgba(
-            stops[i].color.r + t*(stops[i+1].color.r - stops[i].color.r),
-            stops[i].color.g + t*(stops[i+1].color.g - stops[i].color.g),
-            stops[i].color.b + t*(stops[i+1].color.b - stops[i].color.b),
-            1.0
-          )
-        }
-      }
-    }
-
-    gradient: Gradient {
-      orientation: Gradient.Vertical
-      GradientStop { position: 0.0;  color: launcherBackground.leftbarColorAt(launcherBackground.wStart) }
-      GradientStop { position: (0.2  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.2)  }
-      GradientStop { position: (0.3  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.3)  }
-      GradientStop { position: (0.4  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.4)  }
-      GradientStop { position: (0.46 - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.46) }
-      GradientStop { position: (0.6  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.6)  }
-      GradientStop { position: (0.7  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.72) }
-      GradientStop { position: (0.8  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.8)  }
-      GradientStop { position: (0.9  - launcherBackground.wStart) / (launcherBackground.wEnd - launcherBackground.wStart); color: launcherBackground.leftbarColorAt(0.9)  }
-      GradientStop { position: 1.0;  color: launcherBackground.leftbarColorAt(launcherBackground.wEnd)  }
-    }
-    border.color: Colors.outline_variant
-    border.width: 2
+    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
     opacity: launcherWindow.visible ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -283,652 +233,363 @@ PanelWindow {
       y: isShowing ? 0 : 550
       Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     }
-    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-    // ════════════════════════════════════════════════════
-    //  CONTENT STACK
-    // ════════════════════════════════════════════════════
-    ColumnLayout {
-      anchors.fill: parent
-      anchors.margins: 12
-      spacing: currentMode === "apps" ? 8 : 0
+    PanelSurface {}
 
-      // ── MODE SELECTOR ──────────────────────────────────
-      Item {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: currentMode === "select"
+    // Kepala panel, dipakai bersama oleh mode Apps dan Sessions
+    Item {
+      id: header
+      anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+      height: 28
+      visible: currentMode !== "select"
+      readonly property int count: currentMode === "sessions" ? sessionsList.length : filteredApps.length
+      readonly property string title: count + (currentMode === "sessions" ? " session" : " app") + (count === 1 ? "" : "s")
 
-        // Keyboard handler for mode selection
-        Keys.onPressed: (event) => {
-          if (event.key === Qt.Key_Escape) {
-            requestClose(); event.accepted = true
-          } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Tab) {
-            modeSelectIndex = modeSelectIndex === 0 ? 1 : 0
-            event.accepted = true
-          } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            currentMode = modeSelectIndex === 0 ? "apps" : "sessions"
-            if (currentMode === "apps") {
-              searchInput.forceActiveFocus()
-            } else {
-              sessionFocus.forceActiveFocus()
-            }
-            event.accepted = true
-          }
-        }
-        focus: currentMode === "select"
+      function back() {
+        if (Compositor.hasSessions) currentMode = "select"
+        else requestClose()
+      }
+      SvgIcon {
+        id: backIcon
+        anchors.verticalCenter: parent.verticalCenter
+        source: Icons.url("chevron-right")
+        rotation: 180
+        size: 20
+        color: backArea.containsMouse ? DeskTheme.accent : DeskTheme.ink
+      }
+      MouseArea {
+        id: backArea
+        anchors { fill: backIcon; margins: -5 }
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: header.back()
+      }
+      PanelTitle { x: 30; width: 150; anchors.verticalCenter: parent.verticalCenter; text: header.title }
+      Text {
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        text: "↑↓ Navigate  •  Enter Launch  •  Esc Back"
+        color: DeskTheme.ink
+        font.family: "Josefin Sans"; font.pixelSize: 12
+      }
+    }
 
-        ColumnLayout {
-          anchors.centerIn: parent
-          spacing: 16
+    // ── PILIH MODE ──────────────────────────────────────
+    Item {
+      id: selectView
+      anchors { fill: parent; margins: 20 }
+      visible: currentMode === "select"
+      focus: currentMode === "select"
 
-          // Header label
-          Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: "What are we doing today?"
-            font.pixelSize: 13
-            font.family: "PLayfair Display"
-            font.weight: Font.Medium
-            color: Colors.text
-          }
-
-          // Two mode buttons
-          RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 6
-
-            Repeater {
-              model: [
-                { label: "Apps",     icon: "󰘚", desc: "Launch any app" },
-                { label: "Sessions", icon: "󱡀", desc: "Start a workflow" }
-              ]
-              delegate: Rectangle {
-                required property var modelData
-                required property int index
-
-                width:  170
-                height: 70
-                radius: 12 
-                color: modeSelectIndex === index
-                  ? Colors.mode_select_active_bg
-                  : Qt.alpha(Colors.mode_select_inactive_bg, 0.8)
-                border.color: modeSelectIndex === index ? Colors.mode_select_active_border : Colors.outline_variant
-                border.width: 2
-
-                Behavior on color  { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                ColumnLayout {
-                  anchors.fill: parent
-                  spacing: 0
-
-                  Item { Layout.fillHeight: true }
-
-                  Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: modelData.label
-                    font.pixelSize: 13
-                    font.family: "PLayfair Display"
-                    font.weight: Font.Medium
-                    color: modeSelectIndex === index
-                    ? Colors.mode_select_active_text
-                    : Colors.mode_select_inactive_text
-                  }
-
-                  Item { Layout.fillHeight: true }
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  onClicked: {
-                    modeSelectIndex = index
-                    currentMode = index === 0 ? "apps" : "sessions"
-                    if (currentMode === "apps")     
-                      searchInput.forceActiveFocus()
-                    else                            
-                      sessionFocus.forceActiveFocus()
-                  }
-                }
-              }
-            }
-          }
+      Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Escape) {
+          requestClose(); event.accepted = true
+        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Tab) {
+          modeSelectIndex = modeSelectIndex === 0 ? 1 : 0
+          event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+          launcherWindow.openMode(modeSelectIndex)
+          event.accepted = true
         }
       }
 
-      // ── APPS MODE ──────
-      Rectangle {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        radius: 8
-        visible: currentMode === "apps"
-        color: Qt.alpha(Colors.launcher_list_bg, 0.8)
+      PanelTitle { width: parent.width; text: "What are we doing today?" }
 
-        ColumnLayout {
-          anchors.fill: parent
-          spacing: 0
+      Row {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 92
+        spacing: 10
 
-          // Topbar
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            color: "transparent"
+        Repeater {
+          model: [
+            { label: "Apps",     desc: "Launch any app" },
+            { label: "Sessions", desc: "Start a workflow" }
+          ]
+          delegate: Item {
+            id: modeItem
+            required property var modelData
+            required property int index
+            readonly property bool selected: modeSelectIndex === index
+            readonly property color fg: selected ? DeskTheme.onPaper : DeskTheme.ink
+            width: (parent.width - 10) / 2
+            height: parent.height
 
-            RowLayout {
+            Rectangle {
               anchors.fill: parent
-              anchors.topMargin: -12
-              anchors.leftMargin: 12
-              anchors.rightMargin: 12
-              anchors.bottomMargin: -12
-
-              // Back button
-              Text {
-                text: "󰁍"
-                font.pixelSize: 14
-                color: Colors.launcher_back_icon
-
-                MouseArea {
-                  anchors.fill: parent
-                  onClicked: { if (Compositor.hasSessions) currentMode = "select"; else requestClose() }
-                }
-              }
-
-              Text { text: "  "; font.pixelSize: 1 }
-
-              Text {
-                text: filteredApps.length + " apps"
-                font.pixelSize: 12
-                font.family: "PLayfair Display"
-                color: Colors.launcher_count_text 
-              }
-
-              Item { Layout.fillWidth: true }
-
-              Text {
-                text: "↑↓ Navigate  •  Enter Launch  •  Esc Back"
-                font.pixelSize: 11
-                font.family: "PLayfair Display"
-                color: Colors.launcher_hint_text
-              }
+              visible: !modeItem.selected
+              color: DeskTheme.card
+              border.color: DeskTheme.line
+              border.width: 1
             }
-          }
+            PaperStrip { visible: modeItem.selected }
 
-          ListView {
-            id: appListView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            spacing: 2
+            Column {
+              x: 42
+              anchors.verticalCenter: parent.verticalCenter
+              spacing: 2
+              Text { text: modeItem.modelData.label; color: modeItem.fg; font.family: "Playfair Display"; font.pixelSize: 21 }
+              Text { text: modeItem.modelData.desc; color: Qt.alpha(modeItem.fg, 0.75); font.family: "Josefin Sans"; font.pixelSize: 13 }
+            }
 
-            model: ScriptModel { values: filteredApps }
-
-            highlight: Rectangle { color: "transparent"; radius: 6 }
-            highlightMoveDuration: 100
-
-            delegate: Rectangle {
-              required property var modelData
-              required property int index
-
-              width:  appListView.width
-              height: 48
-              x: 8
-              color: "transparent"
-              radius: 6
-
-              Rectangle {
-                anchors.fill: parent
-                color: appListView.currentIndex === index
-                  ? Colors.launcher_item_active_bg
-                  : "transparent"
-                radius: 6
-              }
-
-              RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 8
-                spacing: 12
-
-                Rectangle {
-                  Layout.preferredWidth: 35
-                  Layout.preferredHeight: 35
-                  radius: 8
-                  border.color: Colors.outline_variant
-                  border.width: 1
-                  color: Colors.launcher_icon_bg
-
-                  Image {
-                    anchors.centerIn: parent
-                    width: 24; height: 24
-                    source: {
-                      if (!modelData.icon) return "image://icon/application-x-executable"
-                      if (modelData.icon.startsWith("/")) return Qt.resolvedUrl(modelData.icon)
-                      var path = Quickshell.iconPath(modelData.icon, true)
-                      if (!path) return Qt.resolvedUrl(Quickshell.shellDir + "/assets/error.png")
-                      return path
-                    }
-                    sourceSize: Qt.size(24, 24)
-                    fillMode: Image.PreserveAspectFit
-                    onStatusChanged: {
-                      if (status === Image.Error) source = "image://icon/application-x-executable"
-                    }
-                  }
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  Layout.alignment: Qt.AlignVCenter
-                  spacing: 2
-
-                  Text {
-                    text: modelData.name || ""
-                    font.pixelSize: 12
-                    font.family: "PLayfair Display"
-                    font.weight: Font.Medium
-                    color: Colors.launcher_app_name
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                  }
-                  Text {
-                    text: modelData.description || modelData.genericName || ""
-                    font.pixelSize: 10
-                    font.family: "PLayfair Display"
-                    color: Colors.launcher_app_desc 
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                  }
-                }
-              }
+            MouseArea {
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onEntered: modeSelectIndex = modeItem.index
+              onClicked: launcherWindow.openMode(modeItem.index)
             }
           }
         }
       }
+    }
 
-      // ── SESSIONS MODE ──────────────────────────────────
+    // ── APPS ────────────────────────────────────────────
+    Item {
+      anchors { fill: parent; margins: 18 }
+      visible: currentMode === "apps"
+
+      ListView {
+        id: appListView
+        anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 36; bottom: searchBox.top; bottomMargin: 10 }
+        clip: true
+        spacing: 3
+        model: ScriptModel { values: filteredApps }
+        highlightMoveDuration: 100
+        boundsBehavior: Flickable.StopAtBounds
+
+        Text {
+          anchors.centerIn: parent
+          visible: appListView.count === 0
+          text: "No apps found"
+          color: DeskTheme.inkDim
+          font.family: "Playfair Display"; font.pixelSize: 14
+        }
+
+        delegate: Item {
+          id: appRow
+          required property var modelData
+          required property int index
+          readonly property bool selected: appListView.currentIndex === index
+          readonly property color fg: selected ? DeskTheme.onPaper : DeskTheme.ink
+          width: appListView.width
+          height: 50
+
+          Rectangle {
+            anchors.fill: parent
+            color: appArea.containsMouse ? DeskTheme.raised : "transparent"
+            visible: !appRow.selected
+          }
+          PaperStrip { visible: appRow.selected }
+
+          Image {
+            id: rowIcon
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            width: 32; height: 32
+            source: {
+              if (!modelData.icon) return "image://icon/application-x-executable"
+              if (modelData.icon.startsWith("/")) return Qt.resolvedUrl(modelData.icon)
+              var path = Quickshell.iconPath(modelData.icon, true)
+              if (!path) return Qt.resolvedUrl(Quickshell.shellDir + "/assets/error.png")
+              return path
+            }
+            sourceSize: Qt.size(32, 32)
+            fillMode: Image.PreserveAspectFit
+            onStatusChanged: {
+              if (status === Image.Error) source = "image://icon/application-x-executable"
+            }
+          }
+          Column {
+            anchors { left: rowIcon.right; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            spacing: 1
+            Text {
+              width: parent.width; elide: Text.ElideRight
+              text: appRow.modelData.name || ""
+              color: appRow.fg
+              font.family: "Playfair Display"; font.pixelSize: 15
+            }
+            Text {
+              width: parent.width; elide: Text.ElideRight
+              visible: text !== ""
+              text: appRow.modelData.comment || appRow.modelData.genericName || ""
+              color: Qt.alpha(appRow.fg, 0.72)
+              font.family: "Josefin Sans"; font.pixelSize: 12
+            }
+          }
+          MouseArea {
+            id: appArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: launcherWindow.launchApp(appRow.modelData)
+          }
+        }
+      }
+
       Rectangle {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        radius: 8
-        visible: currentMode === "sessions"
-        color: Qt.alpha(Colors.session_list_bg, 0.8)
+        id: searchBox
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 38
+        color: DeskTheme.card
+        Rectangle {
+          anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+          height: 2
+          color: searchInput.activeFocus ? DeskTheme.accent : DeskTheme.line
+        }
 
-        // Invisible item to capture keyboard in sessions mode
-        Item {
-          id: sessionFocus
-          anchors.fill: parent
-          focus: currentMode === "sessions"
+        Text {
+          id: searchIcon
+          x: 12
+          anchors.verticalCenter: parent.verticalCenter
+          text: "󰍉"
+          color: DeskTheme.ink
+          font.pixelSize: 19
+        }
+
+        TextInput {
+          id: searchInput
+          anchors { left: searchIcon.right; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+          clip: true
+          font.pixelSize: 16
+          font.family: "Playfair Display"
+          color: DeskTheme.ink
+          selectionColor: DeskTheme.accent
+          selectedTextColor: DeskTheme.onPaper
+
+          onTextChanged: updateFilteredApps()
 
           Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Escape) {
-              currentMode = "select"; event.accepted = true
-            } else if (event.key === Qt.Key_Down) {
-              if (sessionIndex < sessionsList.length - 1) sessionIndex++
-              sessionListView.positionViewAtIndex(sessionIndex, ListView.Contain)
-              event.accepted = true
-            } else if (event.key === Qt.Key_Up) {
-              if (sessionIndex > 0) sessionIndex--
-              sessionListView.positionViewAtIndex(sessionIndex, ListView.Contain)
+              if (text !== "") {
+                text = ""           // first Esc clears search
+              } else {
+                if (Compositor.hasSessions) currentMode = "select"  // second Esc goes back to mode select
+                else requestClose()
+              }
               event.accepted = true
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-              if (sessionsList.length > 0)
-                launcherWindow.launchSession(sessionsList[sessionIndex])
+              if (filteredApps.length > 0)
+                launcherWindow.launchApp(filteredApps[appListView.currentIndex])
+              event.accepted = true
+            } else if (event.key === Qt.Key_Down) {
+              if (appListView.currentIndex < filteredApps.length - 1) {
+                appListView.currentIndex++
+                appListView.positionViewAtIndex(appListView.currentIndex, ListView.Contain)
+              }
+              event.accepted = true
+            } else if (event.key === Qt.Key_Up) {
+              if (appListView.currentIndex > 0) {
+                appListView.currentIndex--
+                appListView.positionViewAtIndex(appListView.currentIndex, ListView.Contain)
+              }
               event.accepted = true
             }
           }
-        }
-
-        ColumnLayout {
-          anchors.fill: parent
-          spacing: 0
-
-          // Topbar
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            color: "transparent"
-
-            RowLayout {
-              anchors.fill: parent
-              anchors.topMargin: -12
-              anchors.leftMargin: 12
-              anchors.rightMargin: 12
-              anchors.bottomMargin: -12
-
-              Text {
-                text: "󰁍"
-                font.pixelSize: 14
-                color: Colors.session_back_icon
-                MouseArea {
-                  anchors.fill: parent
-                  onClicked: { currentMode = "select" }
-                }
-              }
-              Text { text: "  "; font.pixelSize: 1 }
-
-              Text {
-                text: sessionsList.length + " sessions"
-                font.pixelSize: 12
-                font.family: "PLayfair Display"
-                color: Colors.session_count_text
-              }
-
-              Item { Layout.fillWidth: true }
-
-              Text {
-                text: "↑↓ Navigate  •  Enter Launch  •  Esc Back"
-                font.pixelSize: 11
-                font.family: "PLayfair Display"
-                color: Colors.session_hint_text 
-              }
-            }
-          }
-
-          // Session list
-          ListView {
-            id: sessionListView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            spacing: 4
-            currentIndex: sessionIndex
-
-            model: ScriptModel { values: sessionsList }
-
-            highlight: Rectangle { color: "transparent"; radius: 8 }
-            highlightMoveDuration: 100
-
-            delegate: Rectangle {
-              required property var modelData
-              required property int index
-
-              width:  sessionListView.width
-              height: 52
-              radius: 8
-              color: "transparent"
-
-              Rectangle {
-                anchors.fill: parent
-                radius: 8
-                color: sessionIndex === index
-                  ? Colors.session_item_active_bg : "transparent"
-              }
-
-              RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                spacing: 10
-
-                // Session icon badge
-                Rectangle {
-                  Layout.preferredWidth: 32
-                  Layout.preferredHeight: 32
-                  Layout.alignment: Qt.AlignVCenter
-                  radius: 10
-                  color: sessionIndex === index
-                    ? Qt.alpha(Colors.session_icon_active_bg, 0.3)
-                    : Colors.session_icon_inactive_bg
-                  border.color: sessionIndex === index ? Colors.outline : Colors.outline_variant
-                  border.width: 1
-                  Behavior on color { ColorAnimation { duration: 100 } }
-
-                  Text {
-                    anchors.centerIn: parent
-                    text: modelData.icon || "󰘚"
-                    font.pixelSize: 20
-                    color: sessionIndex === index ? Colors.session_icon_active : Colors.session_icon_inactive
-                  }
-                }
-
-                // Text info
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  Layout.alignment: Qt.AlignVCenter
-                  spacing: 4
-
-                  Text {
-                    text: modelData.name || ""
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    font.family: "PLayfair Display"
-                    color: Colors.session_app_name
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                  }
-                  // App chips row
-                  Row {
-                    spacing: 4
-                    Repeater {
-                      model: modelData.apps ? modelData.apps.slice(0, 4) : []
-                      delegate: Rectangle {
-                        required property var modelData
-                        height: 14
-                        width: appChipLabel.implicitWidth + 8
-                        radius: 4
-                        color: Qt.alpha(Colors.session_chip_bg, 0.9)
-                        Text {
-                          id: appChipLabel
-                          anchors.centerIn: parent
-                          text: modelData.exec ? modelData.exec.split(" ")[0] : ""
-                          font.pixelSize: 9
-                          font.family: "PLayfair Display"
-                          color: Colors.session_chip_text
-                        }
-                      }
-                    }
-                  }
-                }
-
-                // Workspace badge
-                Rectangle {
-                  Layout.preferredWidth: 63
-                  Layout.preferredHeight: 28
-                  Layout.alignment: Qt.AlignVCenter
-                  radius: 6
-                  color: sessionIndex === index
-                    ? Qt.alpha(Colors.session_workspace_active, 0.3) : "transparent"
-
-                  Text {
-                    anchors.centerIn: parent
-                    text: "Workspace " + launcherWindow.currentWorkspace
-                    font.pixelSize: 9
-                    font.family: "PLayfair Display"
-                    font.weight: Font.Medium
-                    color: sessionIndex === index
-                    ? Colors.session_workspace_text_active
-                    : Colors.session_workspace_text_inactive
-                  }
-                }
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                  sessionIndex = index
-                  sessionFocus.forceActiveFocus()
-                }
-                onDoubleClicked: {
-                  launcherWindow.launchSession(sessionsList[index])
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // ── SEARCH BAR (apps mode only) ────────────────────
-      Rectangle {
-        Layout.fillWidth: true
-        Layout.preferredHeight: 36
-        radius: 16
-        visible: currentMode === "apps"
-        color: Qt.alpha(Colors.search_bg, 0.8)
-        border.color: searchInput.activeFocus ? Colors.search_border : Colors.search_border_inactive
-        border.width: 2
-
-        Behavior on border.color { ColorAnimation { duration: 150 } }
-
-        RowLayout {
-          anchors.fill: parent
-          anchors.leftMargin: 12
-          spacing: 12
 
           Text {
-            text: "󰍉"
-            font.pixelSize: 20
-            color: Colors.search_icon
-          }
-
-          TextInput {
-            id: searchInput
-            Layout.fillWidth: true
-            font.pixelSize: 15
-            font.family: "PLayfair Display"
-            color: Colors.search_text
-            selectionColor: Colors.search_selection
-            selectedTextColor: Colors.search_selected_text
-
-            onTextChanged: updateFilteredApps()
-
-            Keys.onPressed: (event) => {
-              if (event.key === Qt.Key_Escape) {
-                if (text !== "") {
-                  text = ""           // first Esc clears search
-                } else {
-                  if (Compositor.hasSessions) currentMode = "select"  // second Esc goes back to mode select
-                  else requestClose()
-                }
-                event.accepted = true
-              } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                if (filteredApps.length > 0)
-                  launcherWindow.launchApp(filteredApps[appListView.currentIndex])
-                event.accepted = true
-              } else if (event.key === Qt.Key_Down) {
-                if (appListView.currentIndex < filteredApps.length - 1) {
-                  appListView.currentIndex++
-                  appListView.positionViewAtIndex(appListView.currentIndex, ListView.Contain)
-                }
-                event.accepted = true
-              } else if (event.key === Qt.Key_Up) {
-                if (appListView.currentIndex > 0) {
-                  appListView.currentIndex--
-                  appListView.positionViewAtIndex(appListView.currentIndex, ListView.Contain)
-                }
-                event.accepted = true
-              }
-            }
-
-            Text {
-              visible: parent.text === ""
-              text: "Type to search applications..."
-              color: Colors.search_placeholder
-              font.pixelSize: parent.font.pixelSize
-              font.family: "PLayfair Display"
-            }
+            anchors.verticalCenter: parent.verticalCenter
+            visible: searchInput.text === ""
+            text: "Search apps..."
+            color: DeskTheme.inkDim
+            font: searchInput.font
           }
         }
       }
     }
 
-    // ── Decorative strips & corners ─ // 
+    // ── SESSIONS ────────────────────────────────────────
+    Item {
+      anchors { fill: parent; margins: 18 }
+      visible: currentMode === "sessions"
 
-    Rectangle {
-      anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-      z: 1
-      width: parent.width
-      height: 12
-      gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0.01; color: Colors.bottombar_gradient1 }
-        GradientStop { position: 0.1;  color: Colors.bottombar_gradient1 }
-        GradientStop { position: 0.60; color: Colors.bottombar_gradient2 }
-        GradientStop { position: 1.0;  color: Colors.bottombar_gradient3 }
+      Item {
+        id: sessionFocus
+        focus: currentMode === "sessions"
+
+        Keys.onPressed: (event) => {
+          if (event.key === Qt.Key_Escape) {
+            currentMode = "select"; event.accepted = true
+          } else if (event.key === Qt.Key_Down) {
+            if (sessionIndex < sessionsList.length - 1) sessionIndex++
+            sessionListView.positionViewAtIndex(sessionIndex, ListView.Contain)
+            event.accepted = true
+          } else if (event.key === Qt.Key_Up) {
+            if (sessionIndex > 0) sessionIndex--
+            sessionListView.positionViewAtIndex(sessionIndex, ListView.Contain)
+            event.accepted = true
+          } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (sessionsList.length > 0)
+              launcherWindow.launchSession(sessionsList[sessionIndex])
+            event.accepted = true
+          }
+        }
+      }
+
+      ListView {
+        id: sessionListView
+        anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 36; bottom: parent.bottom }
+        clip: true
+        spacing: 4
+        currentIndex: sessionIndex
+        model: ScriptModel { values: sessionsList }
+        highlightMoveDuration: 100
+        boundsBehavior: Flickable.StopAtBounds
+
+        delegate: Item {
+          id: sessionRow
+          required property var modelData
+          required property int index
+          readonly property bool selected: sessionIndex === index
+          readonly property color fg: selected ? DeskTheme.onPaper : DeskTheme.ink
+          width: sessionListView.width
+          height: 58
+
+          Rectangle { anchors.fill: parent; visible: !sessionRow.selected; color: DeskTheme.card }
+          PaperStrip { visible: sessionRow.selected }
+
+          Text {
+            id: sessionIcon
+            x: 18
+            width: 28
+            anchors.verticalCenter: parent.verticalCenter
+            text: sessionRow.modelData.icon || "󰘚"
+            color: sessionRow.fg
+            font.pixelSize: 23
+          }
+          Column {
+            anchors { left: sessionIcon.right; leftMargin: 12; right: wsLabel.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            spacing: 2
+            Text {
+              width: parent.width; elide: Text.ElideRight
+              text: sessionRow.modelData.name || ""
+              color: sessionRow.fg
+              font.family: "Playfair Display"; font.pixelSize: 15
+            }
+            Text {
+              width: parent.width; elide: Text.ElideRight
+              text: (sessionRow.modelData.apps || []).map(a => (a.exec || "").split(" ")[0]).join("  •  ")
+              color: Qt.alpha(sessionRow.fg, 0.72)
+              font.family: "Josefin Sans"; font.pixelSize: 12
+            }
+          }
+          Text {
+            id: wsLabel
+            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            text: "Workspace " + launcherWindow.currentWorkspace
+            color: Qt.alpha(sessionRow.fg, 0.8)
+            font.family: "Josefin Sans"; font.pixelSize: 12
+          }
+
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+              sessionIndex = index
+              sessionFocus.forceActiveFocus()
+            }
+            onDoubleClicked: launcherWindow.launchSession(sessionsList[index])
+          }
+        }
       }
     }
-
-    Connections {
-      target: launcherBackground
-      function onWStartChanged() { 
-        rightbottomLauncher.requestPaint()
-        leftbottomLauncher.requestPaint()
-        leftbottomLauncher1.requestPaint()
-        rightbottomLauncher1.requestPaint()
-      }
-    }  
-
-    Canvas {
-      id: rightbottomLauncher
-      width: 14; height: 14
-      anchors { bottom: parent.bottom; right: parent.right }
-      anchors.rightMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; yScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.bottombar_gradient3
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14); ctx.lineTo(0, 0)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: rightbottomLauncher1
-      width: 14; height: 14
-      anchors { bottom: parent.bottom; right: parent.right }
-      anchors.rightMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; yScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.outline_variant
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14)
-        ctx.arc(14, 14, 14, Math.PI, Math.PI / 2, false)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: leftbottomLauncher
-      width: 14; height: 14
-      anchors { bottom: parent.bottom; left: parent.left }
-      anchors.leftMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; xScale: -1; yScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.bottombar_gradient3
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14); ctx.lineTo(0, 0)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
-    Canvas {
-      id: leftbottomLauncher1
-      width: 14; height: 14
-      anchors { bottom: parent.bottom; left: parent.left }
-      anchors.leftMargin: -12
-      transform: Scale { origin.x: 7; origin.y: 7; xScale: -1; yScale: -1 }
-      z: 1
-      onPaint: {
-        var ctx = getContext("2d"); ctx.reset()
-        ctx.fillStyle = Colors.outline_variant
-        ctx.beginPath()
-        ctx.moveTo(14, 0); ctx.lineTo(14, 2)
-        ctx.arc(14, 14, 12, Math.PI / 2, Math.PI, true)
-        ctx.lineTo(2, 14); ctx.lineTo(0, 14)
-        ctx.arc(14, 14, 14, Math.PI, Math.PI / 2, false)
-        ctx.closePath(); ctx.fill()
-      }
-    }
-
   }
 }

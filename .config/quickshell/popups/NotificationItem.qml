@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 
 import "../services"
-import ".."
 
 Rectangle {
   id: notifItem
@@ -13,11 +12,9 @@ Rectangle {
   
   height: contentLayout.height + 20
   
-  color: Qt.alpha(Colors.notif_popup_bg, Colors.isDark ? 0.8 : 0.7)
+  color: DeskTheme.card
 
-  radius: 8
-  border.width: 1
-  border.color: Colors.outline_variant
+  Rectangle { width: 3; height: parent.height; color: DeskTheme.accent }
   
   ColumnLayout {
     id: contentLayout
@@ -26,6 +23,7 @@ Rectangle {
       right: parent.right
       top: parent.top
       margins: 10
+      leftMargin: 14
     }
     spacing: 5
     
@@ -34,8 +32,9 @@ Rectangle {
       
       Text {
         text: notification.appName || "Notification"
-        color: Colors.notif_popup_app_name
-        font.pixelSize: 12
+        color: DeskTheme.accent
+        font.pixelSize: 13
+        font.family: "Playfair Display"
         Layout.fillWidth: true
       }
       
@@ -43,13 +42,13 @@ Rectangle {
       Rectangle {
         width: 20
         height: 20
-        color: closeArea.containsMouse ? Colors.notif_popup_close_hovered : Colors.notif_popup_close_bg
-        radius: 3
+        color: closeArea.containsMouse ? DeskTheme.raised : "transparent"
+        radius: 2
         
         Text {
           anchors.centerIn: parent
           text: "×"
-          color: Colors.notif_popup_close_icon
+          color: DeskTheme.ink
           font.pixelSize: 16
           font.bold: true
         }
@@ -65,17 +64,18 @@ Rectangle {
     
     Text {
       text: notification.summary || ""
-      color: Colors.notif_popup_summary
+      color: DeskTheme.ink
       font.pixelSize: 14
-      font.bold: true
+      font.family: "Playfair Display"
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
     }
     
     Text {
       text: notification.body || ""
-      color: Colors.notif_popup_body
-      font.pixelSize: 12
+      color: DeskTheme.inkDim
+      font.pixelSize: 13
+      font.family: "Playfair Display"
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
       visible: notification.body !== ""
@@ -104,8 +104,8 @@ Rectangle {
           visible: modelData.text !== "" && modelData.id !== "default"
           width: actionText.implicitWidth + 24
           height: 28
-          radius: 14
-          color: actionArea.containsMouse ? Colors.notif_popup_action_hovered : Colors.notif_popup_action_bg
+          radius: 2
+          color: actionArea.containsMouse ? DeskTheme.accent : Qt.alpha(DeskTheme.ink, 0.14)
           
           Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -114,10 +114,10 @@ Rectangle {
             anchors.centerIn: parent
             text: modelData.text || "Action"
             color: actionArea.containsMouse
-            ? Colors.notif_popup_action_text_hovered
-            : Colors.notif_popup_action_text
-            font.pixelSize: 11
-            font.bold: true
+            ? DeskTheme.onPaper
+            : DeskTheme.ink
+            font.pixelSize: 13
+            font.family: "Playfair Display"
           }
           
           MouseArea {

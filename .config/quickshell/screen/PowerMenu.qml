@@ -6,7 +6,6 @@ import Quickshell.Wayland
 
 import "../services"
 import "../components"
-import ".."
 
 PanelWindow {
   id: powerMenu
@@ -73,85 +72,75 @@ PanelWindow {
 
   Rectangle {
     anchors.fill: parent
-    color: "#000000"
-    opacity: isShowing ? 0.5 : 0
+    color: DeskTheme.shade
+    opacity: isShowing ? 0.72 : 0
     Behavior on opacity {
       NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
     }
   }
 
-  Rectangle {
+  Item {
     id: panel
     anchors.centerIn: parent
-    width: actionRow.width + 40
-    height: actionRow.height + 40
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0.0; color: Colors.background }
-      GradientStop { position: 0.9; color: Colors.background_variant1 }
-    }
-    radius: 16
-    border.color: Colors.outline_variant
-    border.width: 2
+    width: actionRow.width + 56
+    height: actionRow.height + 56
 
     opacity: isShowing ? 1 : 0
-    Behavior on opacity {
-      NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-    }
+    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
+    PanelSurface {}
     MouseArea { anchors.fill: parent }
 
     Row {
       id: actionRow
       anchors.centerIn: parent
-      spacing: 16
+      spacing: 12
 
       Repeater {
         model: powerMenu.actions
 
-        Column {
-          spacing: 8
-          property bool isSelected: index === powerMenu.selectedIndex
+        Item {
+          id: actionItem
+          required property int index
+          required property var modelData
+          readonly property bool isSelected: index === powerMenu.selectedIndex
+          readonly property color fg: isSelected ? DeskTheme.onPaper : DeskTheme.ink
+          width: 104
+          height: 116
 
           Rectangle {
-            width: 64
-            height: 64
-            radius: 12
-            color: (!keyboardFocusItem.keyboardActive && iconHover.containsMouse || parent.isSelected) 
-            ? Colors.power_item_active_bg : Colors.power_item_inactive_bg
-            Behavior on color { ColorAnimation { duration: 150 } }
+            anchors.fill: parent
+            visible: !actionItem.isSelected
+            color: DeskTheme.card
+            border.color: DeskTheme.line
+            border.width: 1
+          }
+          PaperStrip { visible: actionItem.isSelected }
 
-            SvgIcon {
-              anchors.centerIn: parent
-              source: Icons.url(modelData.icon)
-              size: 24
-              color: (!keyboardFocusItem.keyboardActive && iconHover.containsMouse || parent.parent.isSelected) 
-              ? Colors.power_item_active_icon : Colors.power_item_inactive_icon
-              Behavior on color { ColorAnimation { duration: 150 } }
-            }
-
-            MouseArea {
-              id: iconHover
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onEntered: {
-                keyboardFocusItem.keyboardActive = false  
-                powerMenu.selectedIndex = index
-              }
-              onClicked: powerMenu.executeSelected()
-            }
+          SvgIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 26
+            source: Icons.url(actionItem.modelData.icon)
+            size: 34
+            color: actionItem.fg
+          }
+          Text {
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 16 }
+            text: actionItem.modelData.label
+            color: actionItem.fg
+            font.family: "Playfair Display"
+            font.pixelSize: 16
           }
 
-          Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: modelData.label
-            color: parent.isSelected 
-            ? Colors.power_item_active_label
-            : Colors.power_item_inactive_label
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 11
-            Behavior on color { ColorAnimation { duration: 150 } }
+          MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onEntered: {
+              keyboardFocusItem.keyboardActive = false
+              powerMenu.selectedIndex = actionItem.index
+            }
+            onClicked: powerMenu.executeSelected()
           }
         }
       }
