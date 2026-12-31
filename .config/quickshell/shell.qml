@@ -12,6 +12,8 @@ import "./screen"
 import "./bars"
 
 ShellRoot {
+  id: shellRoot
+
   property bool isMenuVisible: false
   property bool isShellHidden: false
   property bool isPanelVisible: false
@@ -30,6 +32,7 @@ ShellRoot {
   property bool isSnapshotSessionVisible: false
   property bool isLocked: false
   property bool dndEnabled: false
+  signal mediaToggleRequested()
   
   // Notification Server - Singleton instance
   NotificationServer {
@@ -48,6 +51,40 @@ ShellRoot {
           notifCloseTimer.start()
         }
       }
+    }
+  }
+
+  IpcHandler {
+    target: "control"
+    function toggle() {
+      if (isPanelVisible) {
+        panelSettings.isShowing = false
+        panelCloseTimer.start()
+      } else {
+        closeSecondaryPanels()
+        isNotificationPopupVisible = false
+        isPanelVisible = true
+      }
+    }
+  }
+
+  IpcHandler {
+    target: "menu"
+    function toggle() {
+      if (isMenuVisible) {
+        appMenu.isShowing = false
+        menuCloseTimer.start()
+      } else {
+        closeAllPanels()
+        isMenuVisible = true
+      }
+    }
+  }
+
+  IpcHandler {
+    target: "media"
+    function toggle() {
+      shellRoot.mediaToggleRequested()
     }
   }
 
@@ -388,6 +425,11 @@ ShellRoot {
       onRequestPowerMenu: isPowerMenuVisible = true
       onMenuClicked: isMenuVisible = true
       onToggleShellHidden: isShellHidden = !isShellHidden
+
+      Connections {
+        target: shellRoot
+        function onMediaToggleRequested() { leftBar.togglePopup("media") }
+      }
     }
   }
 
