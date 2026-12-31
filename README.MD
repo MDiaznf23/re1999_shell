@@ -12,8 +12,6 @@ An Arch Linux rice built with Quickshell, for Hyprland and niri. Its colors foll
 
 <img src="Screenshots/desktop.png" alt="The re1999 shell desktop with its top bar and left menu" width="100%">
 
-https://github.com/user-attachments/assets/03a23322-6431-4034-ab4f-b54b637c0a22
-
 <img src="Screenshots/art/divider.png" alt="" width="100%">
 
 ## One shell, any wallpaper
